@@ -1,0 +1,22 @@
+# Runtime artifact of the dev formatter — apply only after byte-for-byte comparison
+PowderCoating.formatted.html
+*.tmp
+*.log
+
+# Dependencies and local build/staging folders
+node_modules/
+_site/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
