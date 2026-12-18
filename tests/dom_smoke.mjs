@@ -224,7 +224,42 @@ for (const pid of [2, 3, 4, 1]) {
   t("monitor value", /\d/.test(document.querySelector("#mnVal")?.textContent || ""), document.querySelector("#mnVal")?.textContent);
   // radiator widget defaults (bi_sec N=10): A=4,00 m2, fresh 0,46 kg, delta lag 9,2 warn
   t("radiator defaults area/fresh/delta", (document.querySelector("#rdArea")?.textContent || "").includes("4,00") && (document.querySelector("#rdFresh")?.textContent || "").includes("0,46") && (document.querySelector("#rdDelta")?.textContent || "").includes("9,2"), document.querySelector("#rdArea")?.textContent + "/" + document.querySelector("#rdFresh")?.textContent + "/" + document.querySelector("#rdDelta")?.textContent);
-  t("radiator modules present", !!document.querySelector("section#m20c") && !!document.querySelector("section#m20d"));
+  t("radiator & recoat modules present", !!document.querySelector("section#m20c") && !!document.querySelector("section#m20d") && !!document.querySelector("section#m20e"));
+  // shiftsim trainer (m21): 7 tabs, answering case 1 correctly updates stat and tab checkmark
+  const shTabs = document.querySelectorAll("#shTabs .tab");
+  t("shiftsim 7 cases", shTabs.length === 7, String(shTabs.length));
+  const shOpts = document.querySelectorAll("#shBody .rc-opt");
+  if (shOpts[1]) shOpts[1].dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 40));
+  t("shiftsim correct answer increments solved", (document.querySelector("#shStat")?.textContent || "").includes("Решено 1 из 7") && (document.querySelector("#shTabs .tab")?.textContent || "").includes("✓"), document.querySelector("#shStat")?.textContent);
+}
+
+// part 2 new widgets: cost (m10) & recip (m13)
+{
+  document.querySelector('[data-part-btn="2"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 150));
+  t("cost widget defaults 72,8 / 112,3", (document.querySelector("#csMat")?.textContent || "").includes("72,8") && (document.querySelector("#csTot")?.textContent || "").includes("112,3"), document.querySelector("#csMat")?.textContent + "/" + document.querySelector("#csTot")?.textContent);
+  t("recip widget defaults 0,24 / 4,17", (document.querySelector("#rpPitch")?.textContent || "").includes("0,24") && (document.querySelector("#rpPass")?.textContent || "").includes("4,17") && !!document.querySelector("#rpSvg svg"), document.querySelector("#rpPitch")?.textContent + "/" + document.querySelector("#rpPass")?.textContent);
+  const rpV = document.querySelector("#rpV");
+  rpV.value = "6"; rpV.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 40));
+  t("recip high conveyor warns zebra", (document.querySelector("#rpB")?.textContent || "").includes("погранич") || (document.querySelector("#rpB")?.textContent || "").includes("зебра"), document.querySelector("#rpB")?.textContent);
+}
+
+// role routes (#roleSel) & control progress (CTRL_DONE)
+{
+  const sel = document.querySelector("#roleSel");
+  t("role selector present", !!sel);
+  sel.value = "qc"; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 50));
+  t("role banner & stars rendered", !!document.querySelector("#roleBanner") && document.querySelectorAll("#sideNav .rstar").length > 0 && window.localStorage.getItem("pc-role") === "qc");
+  document.querySelector("[data-role-reset]")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 40));
+  t("role reset clears banner", !document.querySelector("#roleBanner") && window.localStorage.getItem("pc-role") === "all");
+  const det = document.querySelector("details.hint[data-ctrl-q]");
+  if (det) { det.open = true; det.dispatchEvent(new window.Event("toggle")); }
+  await new Promise(r => setTimeout(r, 40));
+  t("control question progress updates stat", (document.querySelector("[data-ctrl-stat]")?.textContent || "").includes("1/3"), document.querySelector("[data-ctrl-stat]")?.textContent);
 }
 
 // global search (Ctrl+K modal): query -> module navigation

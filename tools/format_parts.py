@@ -1,4 +1,4 @@
-import re, sys, json
+import os, re, sys, json, tempfile
 sys.stdout.reconfigure(encoding='utf-8')
 
 # Форматирование литерала PARTS в PowderCoating.html. Запуск из корня проекта:
@@ -289,5 +289,6 @@ helpers = text[hstart:hend]
 harness = helpers + '\nconst OLD_PARTS = ' + old_literal + ';\nconst NEW_PARTS = ' + new_literal + ';\n'
 harness += 'const a=JSON.stringify(OLD_PARTS),b=JSON.stringify(NEW_PARTS);\n'
 harness += 'if(a===b){console.log("EQUAL len="+a.length);}else{let i=0;while(a[i]===b[i])i++;console.log("DIFFER at "+i);console.log("OLD: "+a.slice(Math.max(0,i-60),i+120));console.log("NEW: "+b.slice(Math.max(0,i-60),i+120));}\n'
-open(r'C:\Users\Ber\AppData\Local\Temp\opencode\validate_parts.js', 'w', encoding='utf-8', newline='').write(harness)
-print('harness written')
+harness_path = os.path.join(tempfile.gettempdir(), 'validate_parts.js')
+open(harness_path, 'w', encoding='utf-8', newline='').write(harness)
+print('harness written:', harness_path)

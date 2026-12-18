@@ -74,7 +74,7 @@ if (X) {
   const wkeys = new Set([...main.slice(wstart).matchAll(/\n(\w+)\(root\)\{/g)].map(m => m[1]));
   for (const w of widRefs) t(`WID ${w} implemented`, wkeys.has(w), [...wkeys].join(","));
   for (const w of wkeys) t(`widget ${w} used`, widRefs.has(w));
-  t("widgets exactly 22", wkeys.size === 22, String(wkeys.size));
+  t("widgets exactly 25", wkeys.size === 25, String(wkeys.size));
 
   // xref anchors
   const anchorsByPart = {};
@@ -85,7 +85,7 @@ if (X) {
   }
 
   // defects (exact count is part of the published contract: plan §4 and §7)
-  t("defects exactly 19", DEFECTS.length === 19, String(DEFECTS.length));
+  t("defects exactly 21", DEFECTS.length === 21, String(DEFECTS.length));
   for (const d of DEFECTS) {
     t(`defect group ${d[0]}`, d[1] in DGROUPS && d[1] !== "all");
     t(`defect fields ${d[0]}`, d.length === 6 && d.every(x => typeof x === "string" && x.length > 3));
@@ -108,7 +108,7 @@ if (X) {
   }
 
   // glossary (exact count is part of the published contract: plan §4)
-  t("glossary EN parallel, exactly 55", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 55,
+  t("glossary EN parallel, exactly 65", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 65,
     `${GLOSSARY.length}/${GLOSSARY_EN.length}`);
 
   // mixed Cyrillic/Latin adjacent letters in book data (typos like Latin 'a' in a Russian word)
@@ -199,6 +199,19 @@ if (X) {
   t("cpk example 1.33", Math.abs(cp - 1.3333) < 0.001 && Math.abs(cpk - 1.3333) < 0.001);
   t("gun field 70/22", Math.abs(70 / 22 - 3.1818) < 0.001);
   t("faraday case ratio 3", Math.abs(120 / 40 - 3) < 1e-9);
+  // recip contract: v=1.8, H=1.2, s=18, N=4, W=0.25 -> pitch=0.24 m, overlap=4.17
+  {
+    const pitch = 1.8 * (2 * 1.2 / 18), ov = (4 * 0.25) / pitch;
+    t("recip pitch 0,24 m", Math.abs(pitch - 0.24) < 1e-9, String(pitch));
+    t("recip overlap 4,17x", Math.abs(ov - 4.1667) < 0.01, ov.toFixed(3));
+  }
+  // cost contract: DFT=70, rho=1.5, P=650, TE=60%, R=90%, E=35, scrap=4% -> mat 72.8, tot 112.3
+  {
+    const mDet = 70 * 1.5 / 1000, mFresh = mDet * (1 - 0.4 * 0.9) / 0.6;
+    const mat = mFresh * 650, tot = (mat + 35) / 0.96;
+    t("cost mat 72,8 RUB/m2", Math.abs(mat - 72.8) < 0.05, mat.toFixed(2));
+    t("cost tot 112,3 RUB/m2", Math.abs(tot - 112.29) < 0.05, tot.toFixed(2));
+  }
 
   // no output-id / input-id collisions (would make setOut write into an <input>)
   const outIds = new Set([...main.matchAll(/\bout\("(\w+)"/g)].map(m => m[1]));
@@ -208,8 +221,8 @@ if (X) {
 }
 
 // version consistency
-const vcount = [...html.matchAll(/3\.1 от 14 декабря 2026/g)].length;
-t("version 3.1 present x2+", vcount >= 2, String(vcount));
+const vcount = [...html.matchAll(/4\.0 от 18 декабря 2026/g)].length;
+t("version 4.0 present x2+", vcount >= 2, String(vcount));
 t("no hpdc keys left", !/hpdc-/.test(html));
 t("no figProfile remnant", !/figProfile/.test(html));
 t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));
@@ -218,11 +231,11 @@ t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));
 const plan = fs.readFileSync(path.join(root, "DEVELOPMENT_PLAN.md"), "utf8");
 const planCurrent = plan.slice(plan.indexOf("## 3. Индекс разделов"));
 t("plan has current-state sections", planCurrent.length > 0);
-t("plan current catalog 19", planCurrent.includes("Каталог 19 дефектов"));
-t("plan current diagwiz 19/19", planCurrent.includes("(19/19)"));
-t("plan current glossary 55", planCurrent.includes("из 55"));
-t("plan current catalog limit 19", planCurrent.includes("Каталог дефектов (19)"));
-t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Каталог дефектов \(16\)/.test(planCurrent));
+t("plan current catalog 21", planCurrent.includes("Каталог 21 дефекта"));
+t("plan current diagwiz 21/21", planCurrent.includes("(21/21)"));
+t("plan current glossary 65", planCurrent.includes("из 65"));
+t("plan current catalog limit 21", planCurrent.includes("Каталог дефектов (21)"));
+t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Каталог дефектов \(16\)|19 дефектов|19\/19|из 55|Каталог дефектов \(19\)/.test(planCurrent));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
