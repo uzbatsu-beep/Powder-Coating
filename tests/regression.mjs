@@ -61,7 +61,7 @@ if (X) {
     }
   }
   for (const k of Object.keys(FIGS)) t(`FIG ${k} used`, figRefs.has(+k));
-  t("figures exactly 15", Object.keys(FIGS).length === 15, String(Object.keys(FIGS).length));
+  t("figures exactly 17", Object.keys(FIGS).length === 17, String(Object.keys(FIGS).length));
   // numbering invariant: reading order (file order of PARTS) is 1..N ascending, definitions too
   const figSeq = [...html.matchAll(/\bFIG\(\s*(\d+)\s*,/g)].map(m => +m[1]);
   t("FIG reading order 1..N", figSeq.join(",") === [...figSeq].sort((a, b) => a - b).join(",") && figSeq.every((v, i) => v === i + 1), figSeq.join(","));
@@ -74,7 +74,7 @@ if (X) {
   const wkeys = new Set([...main.slice(wstart).matchAll(/\n(\w+)\(root\)\{/g)].map(m => m[1]));
   for (const w of widRefs) t(`WID ${w} implemented`, wkeys.has(w), [...wkeys].join(","));
   for (const w of wkeys) t(`widget ${w} used`, widRefs.has(w));
-  t("widgets exactly 25", wkeys.size === 25, String(wkeys.size));
+  t("widgets exactly 27", wkeys.size === 27, String(wkeys.size));
 
   // xref anchors
   const anchorsByPart = {};
@@ -85,7 +85,7 @@ if (X) {
   }
 
   // defects (exact count is part of the published contract: plan §4 and §7)
-  t("defects exactly 21", DEFECTS.length === 21, String(DEFECTS.length));
+  t("defects exactly 23", DEFECTS.length === 23, String(DEFECTS.length));
   for (const d of DEFECTS) {
     t(`defect group ${d[0]}`, d[1] in DGROUPS && d[1] !== "all");
     t(`defect fields ${d[0]}`, d.length === 6 && d.every(x => typeof x === "string" && x.length > 3));
@@ -108,7 +108,7 @@ if (X) {
   }
 
   // glossary (exact count is part of the published contract: plan §4)
-  t("glossary EN parallel, exactly 65", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 65,
+  t("glossary EN parallel, exactly 77", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 77,
     `${GLOSSARY.length}/${GLOSSARY_EN.length}`);
 
   // mixed Cyrillic/Latin adjacent letters in book data (typos like Latin 'a' in a Russian word)
@@ -212,6 +212,23 @@ if (X) {
     t("cost mat 72,8 RUB/m2", Math.abs(mat - 72.8) < 0.05, mat.toFixed(2));
     t("cost tot 112,3 RUB/m2", Math.abs(tot - 112.29) < 0.05, tot.toFixed(2));
   }
+  // ovenenergy contract: Fe 600 kg/h, 190 C (dT 170), exh 600 m3/h, rec 0%, loss 18 kW, area 120 m2/h -> 65.9 kW, 0.55 kWh/m2, LTC save ~31.4%
+  {
+    const qMet = 600 * 0.49 * 170 / 3600, qExh = 600 * 1.2 * 170 / 3600, qTot = qMet + qExh + 18;
+    const spec = qTot / 120;
+    const qTot2 = 600 * 0.49 * 130 / 3600 + 600 * 1.2 * 130 / 3600 * 0.8 + 18 * (130 / 170);
+    const savePct = (1 - qTot2 / qTot) * 100;
+    t("ovenenergy total 65,9 kW", Math.abs(qTot - 65.88) < 0.05, qTot.toFixed(2));
+    t("ovenenergy specific 0,55 kWh/m2", Math.abs(spec - 0.549) < 0.005, spec.toFixed(3));
+    t("ovenenergy LTC+rec save 31,4%", Math.abs(savePct - 31.4) < 0.2, savePct.toFixed(2));
+  }
+  // dielectric contract: Hipot 4.0 kV, E 30 kV/mm, SF 2.0, edge 60% -> hMin 267 um, hFlat 444 um, uBd 8.0 kV
+  {
+    const hMin = (4.0 * 2.0 / 30) * 1000, hFlat = hMin / 0.60, uBd = 30 * hMin / 1000;
+    t("dielectric hMin 267 um", Math.abs(hMin - 266.67) < 0.5, hMin.toFixed(1));
+    t("dielectric hFlat 444 um", Math.abs(hFlat - 444.44) < 0.5, hFlat.toFixed(1));
+    t("dielectric uBd 8,0 kV", Math.abs(uBd - 8.0) < 0.05, uBd.toFixed(2));
+  }
 
   // no output-id / input-id collisions (would make setOut write into an <input>)
   const outIds = new Set([...main.matchAll(/\bout\("(\w+)"/g)].map(m => m[1]));
@@ -221,8 +238,8 @@ if (X) {
 }
 
 // version consistency
-const vcount = [...html.matchAll(/4\.0 от 18 декабря 2026/g)].length;
-t("version 4.0 present x2+", vcount >= 2, String(vcount));
+const vcount = [...html.matchAll(/5\.0 от 21 декабря 2026/g)].length;
+t("version 5.0 present x2+", vcount >= 2, String(vcount));
 t("no hpdc keys left", !/hpdc-/.test(html));
 t("no figProfile remnant", !/figProfile/.test(html));
 t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));
@@ -231,11 +248,11 @@ t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));
 const plan = fs.readFileSync(path.join(root, "DEVELOPMENT_PLAN.md"), "utf8");
 const planCurrent = plan.slice(plan.indexOf("## 3. Индекс разделов"));
 t("plan has current-state sections", planCurrent.length > 0);
-t("plan current catalog 21", planCurrent.includes("Каталог 21 дефекта"));
-t("plan current diagwiz 21/21", planCurrent.includes("(21/21)"));
-t("plan current glossary 65", planCurrent.includes("из 65"));
-t("plan current catalog limit 21", planCurrent.includes("Каталог дефектов (21)"));
-t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Каталог дефектов \(16\)|19 дефектов|19\/19|из 55|Каталог дефектов \(19\)/.test(planCurrent));
+t("plan current catalog 23", planCurrent.includes("Каталог 23 дефектов"));
+t("plan current diagwiz 23/23", planCurrent.includes("(23/23)"));
+t("plan current glossary 77", planCurrent.includes("из 77"));
+t("plan current catalog limit 23", planCurrent.includes("Каталог дефектов (23)"));
+t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Каталог дефектов \(16\)|19 дефектов|19\/19|из 55|Каталог дефектов \(19\)|21 дефекта|21\/21|из 65|Каталог дефектов \(21\)/.test(planCurrent));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

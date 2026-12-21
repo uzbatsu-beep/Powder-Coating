@@ -131,6 +131,11 @@ for (const pid of [2, 3, 4, 1]) {
     t("ovenload installed ~29 kW", (document.querySelector("#ovInst")?.textContent || "").includes("29"), document.querySelector("#ovInst")?.textContent);
     t("ovenload theoretical ~10,9 kW", (document.querySelector("#ovTh")?.textContent || "").includes("10,9"), document.querySelector("#ovTh")?.textContent);
   }
+  // ovenenergy defaults: 65,9 kW, 0,55 kWh/m2, save 31,4%
+  t("ovenenergy defaults 65,9 / 0,55 / 31,4", (document.querySelector("#oeTot")?.textContent || "").includes("65,9") && (document.querySelector("#oeSpec")?.textContent || "").includes("0,55") && (document.querySelector("#oeSave")?.textContent || "").includes("31,4"), document.querySelector("#oeTot")?.textContent + "/" + document.querySelector("#oeSpec")?.textContent + "/" + document.querySelector("#oeSave")?.textContent);
+  set("#oeRec", "25");
+  t("ovenenergy rec 25% reduces total to 57,4", (document.querySelector("#oeTot")?.textContent || "").includes("57,4"), document.querySelector("#oeTot")?.textContent);
+  set("#oeRec", "0");
   // ovencurves (m12, part 2)
   const ovTabs = document.querySelectorAll("#ovTabs .tab");
   t("ovencurves 5 tabs", ovTabs.length === 5, String(ovTabs.length));
@@ -178,6 +183,16 @@ for (const pid of [2, 3, 4, 1]) {
   const filBtn = [...document.querySelectorAll("#dwSigns .tab")].find(b => b.textContent.includes("нитевидные"));
   if (filBtn) filBtn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   t("diagwiz filiform result", (document.querySelector("#dwRes")?.textContent || "").includes("Нитевидная коррозия алюминия"));
+  // Al T6 temper loss branch in diagwiz
+  document.querySelector("#dwReset")?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 30));
+  const defBtn = [...document.querySelectorAll("#dwSigns .tab")].find(b => b.textContent.includes("Деформация"));
+  t("diagwiz Al T6 deformation group", !!defBtn);
+  if (defBtn) defBtn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await new Promise(r => setTimeout(r, 30));
+  const t6Btn = [...document.querySelectorAll("#dwSigns .tab")].find(b => b.textContent.includes("6061-T6"));
+  if (t6Btn) t6Btn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  t("diagwiz Al T6 result", (document.querySelector("#dwRes")?.textContent || "").includes("переотпуск T6"));
   // titration widget (m16)
   const sett = (sel, v) => { const el = document.querySelector(sel); if (el) { el.value = v; el.dispatchEvent(new window.Event("input", { bubbles: true })); } };
   sett("#ttFA", "1.8"); sett("#ttTA", "12.6"); sett("#ttS", "10");
@@ -224,7 +239,15 @@ for (const pid of [2, 3, 4, 1]) {
   t("monitor value", /\d/.test(document.querySelector("#mnVal")?.textContent || ""), document.querySelector("#mnVal")?.textContent);
   // radiator widget defaults (bi_sec N=10): A=4,00 m2, fresh 0,46 kg, delta lag 9,2 warn
   t("radiator defaults area/fresh/delta", (document.querySelector("#rdArea")?.textContent || "").includes("4,00") && (document.querySelector("#rdFresh")?.textContent || "").includes("0,46") && (document.querySelector("#rdDelta")?.textContent || "").includes("9,2"), document.querySelector("#rdArea")?.textContent + "/" + document.querySelector("#rdFresh")?.textContent + "/" + document.querySelector("#rdDelta")?.textContent);
-  t("radiator & recoat modules present", !!document.querySelector("section#m20c") && !!document.querySelector("section#m20d") && !!document.querySelector("section#m20e"));
+  t("radiator & recoat & functional modules present", !!document.querySelector("section#m20c") && !!document.querySelector("section#m20d") && !!document.querySelector("section#m20e") && !!document.querySelector("section#m20f"));
+  // dielectric widget defaults (4 kV, 30 kV/mm, SF 2, edge 60%): 267 / 444 / 8,0
+  t("dielectric defaults 267 / 444 / 8,0", (document.querySelector("#dlMin")?.textContent || "").includes("267") && (document.querySelector("#dlFlat")?.textContent || "").includes("444") && (document.querySelector("#dlBd")?.textContent || "").includes("8,0") && !!document.querySelector("#dlBar svg"), document.querySelector("#dlMin")?.textContent + "/" + document.querySelector("#dlFlat")?.textContent + "/" + document.querySelector("#dlBd")?.textContent);
+  {
+    const ed = document.querySelector("#dlEdge");
+    ed.value = "35"; ed.dispatchEvent(new window.Event("input", { bubbles: true }));
+    t("dielectric sharp edge warns <45%", (document.querySelector("#dlB")?.textContent || "").includes("острая кромка"), document.querySelector("#dlB")?.textContent);
+    ed.value = "60"; ed.dispatchEvent(new window.Event("input", { bubbles: true }));
+  }
   // shiftsim trainer (m21): 7 tabs, answering case 1 correctly updates stat and tab checkmark
   const shTabs = document.querySelectorAll("#shTabs .tab");
   t("shiftsim 7 cases", shTabs.length === 7, String(shTabs.length));
