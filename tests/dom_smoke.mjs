@@ -38,7 +38,13 @@ t("rinse widget output", (document.querySelector("#rnB")?.textContent || "").inc
 {
   const el = document.querySelector("#rnT"); el.value = "40"; el.dispatchEvent(new window.Event("input", { bubbles: true }));
   t("rinse hot water warning", (document.querySelector("#rnB")?.textContent || "").includes("горячая"), document.querySelector("#rnB")?.textContent);
-  const el2 = document.querySelector("#rnT"); el2.value = "22"; el2.dispatchEvent(new window.Event("input", { bubbles: true }));
+  el.value = ""; el.dispatchEvent(new window.Event("input", { bubbles: true }));
+  t("rinse missing T has no positive assessment", !document.querySelector("#rnB .b-good") && document.querySelector("#rnB").textContent.includes("нет оценки"));
+  el.value = "22"; el.dispatchEvent(new window.Event("input", { bubbles: true }));
+  const c = document.querySelector("#rnC"); c.value = ""; c.dispatchEvent(new window.Event("input", { bubbles: true }));
+  t("rinse missing conductivity clears output", document.querySelector("#rnS").textContent === "—" && !document.querySelector("#rnB .b-good"));
+  c.value = "18"; c.dispatchEvent(new window.Event("input", { bubbles: true }));
+  t("rinse restores positive assessment", !!document.querySelector("#rnB .b-good"));
 }
 {
   const setv = (sel, v) => { const el = document.querySelector(sel); if (el) { el.value = v; el.dispatchEvent(new window.Event("input", { bubbles: true })); } return !!el; };
@@ -88,6 +94,17 @@ for (const pid of [2, 3, 4, 1]) {
   const take = document.querySelector("#cuTake");
   take.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   t("conveyor->curesim dwell 15", document.querySelector("#cuT")?.value === "15", document.querySelector("#cuT")?.value);
+  set("#cvV", "1.5"); set("#cvP", "0.6");
+  t("conveyor valid control 12 min / 150", document.querySelector("#cvT").textContent.includes("12,0") && document.querySelector("#cvN").textContent.includes("150"));
+  set("#cuT", "30"); set("#cvV", "");
+  t("conveyor invalid speed clears both outputs", ["#cvT","#cvN"].every(sel => document.querySelector(sel).textContent.startsWith("—")));
+  t("conveyor invalid speed disables transfer", take.disabled);
+  take.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  t("invalid conveyor cannot overwrite manual cure time", document.querySelector("#cuT").value === "30");
+  set("#cvV", "1.5");
+  t("conveyor restored enables transfer", !take.disabled);
+  take.click();
+  t("restored transfer uses current result", document.querySelector("#cuT").value === "12");
   set("#gnV", "70"); set("#gnD", "22");
   t("gun field 3,2", (document.querySelector("#gnE")?.textContent || "").includes("3,2"), document.querySelector("#gnE")?.textContent);
   set("#frD", "120"); set("#frW", "40");
@@ -233,6 +250,9 @@ for (const pid of [2, 3, 4, 1]) {
   await new Promise(r => setTimeout(r, 50));
   t("glossary EN search", document.querySelectorAll(".gterm").length === 1, String(document.querySelectorAll(".gterm").length));
   const firstCheck = document.querySelector('input[data-ck="ck0"]');
+  t("checklist native checkbox focusable", window.getComputedStyle(firstCheck).display !== "none" && firstCheck.tabIndex === 0);
+  firstCheck.focus();
+  t("checklist receives focus", document.activeElement === firstCheck);
   firstCheck.checked = true; firstCheck.dispatchEvent(new window.Event("change", { bubbles: true }));
   t("checklist counts", (document.querySelector("#ckCnt")?.textContent || "").includes("1 из"));
   const rng = document.querySelector("#mnRange");

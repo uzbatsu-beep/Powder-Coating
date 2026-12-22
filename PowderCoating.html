@@ -278,9 +278,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .gterm dd{font-size:12px;color:var(--body);margin-top:4px;line-height:1.55}
 .check-groups{display:grid;gap:14px}
 .check-group h4{font:700 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.check-item{display:flex;gap:11px;align-items:flex-start;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.15s;font-size:13px}
+.check-item{position:relative;display:flex;gap:11px;align-items:flex-start;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.15s;font-size:13px}
 .check-item:hover{background:var(--s2)}
-.check-item input{display:none}
+.check-item input{position:absolute;width:19px;height:19px;opacity:0;margin:1px 0 0;cursor:pointer}
+.check-item input:focus-visible + .cbox{outline:2px solid var(--acc);outline-offset:3px}
 .cbox{flex-shrink:0;width:19px;height:19px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font:700 11px var(--txt);color:transparent;transition:.18s;margin-top:1px}
 .check-item input:checked + .cbox{background:linear-gradient(120deg,var(--acc),var(--acc2));border-color:transparent;color:#0a0d12}
 .check-item input:checked ~ .ctext{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}
@@ -4092,7 +4093,8 @@ root.innerHTML=`<div class="w-grid">${field("Проводимость финал
 <div class="w-outs">${out("rnS","Соли на поверхности","")}<div class="w-out"><div class="l">Оценка (учебная)</div><div style="margin-top:7px" id="rnB">—</div></div></div>
 <div class="w-note">Ориентир для разбора: проводимость ≤25 µS/см — чистая финальная промывка; 25–50 — проверить DI-установку и перелив; выше 50 — соли уйдут под плёнку. Температура промывки выше 35 °C — учебное предупреждение: горячая вода быстрее испаряется с детали и может оставлять соли пятнами. Пороги конкретной системы предобработки задаёт поставщик химии и подтверждает коррозионными испытаниями.</div>`;
 const calc=()=>{const c=parseFloat($("#rnC",root).value),t=parseFloat($("#rnT",root).value);WS.rnC=c;WS.rnT=t;
-if(!(c>0)){$("#rnB",root).innerHTML="—";return;}
+if(!Number.isFinite(c)||!Number.isFinite(t)||!$("#rnC",root).validity.valid||!$("#rnT",root).validity.valid){
+setOut(root,"rnS","—");$("#rnB",root).innerHTML=`<span class="badge b-warn">нет оценки · введите допустимые проводимость и температуру</span>`;return;}
 $("#rnS",root).innerHTML=(c<=25?fmt(c,0)+" <small>µS/см · низкий уровень солей</small>":fmt(c,0)+" <small>µS/см</small>");
 let b=c<=25?["b-good","норма · соли минимальны"]:c<=50?["b-warn","предупреждение · проверить DI и перелив"]:["b-bad","стоп · окраску не вести"];
 if(t>35){if(b[0]==="b-good")b=["b-warn","проводимость в норме, но вода горячая (>35 °C) · проверьте риск подсыхания солей"];else b[1]+=" · и вода горячая (>35 °C)";}
@@ -4223,7 +4225,11 @@ root.innerHTML=`<div class="w-grid">${field("Эффективная длина �
 <div class="w-outs">${out("cvT","Общее время в печи","мин")}${out("cvN","Деталей в час (номинал)","шт")}</div>
 <div class="w-note">Общее время — лишь потолок для выдержки: часть уходит на прогрев детали до режима (модуль 12). Результат можно передать в симулятор печи кнопкой ниже или вручную. Выпуск считают по годным деталям после контроля.</div>`;
 const calc=()=>{const L=parseFloat($("#cvL",root).value),v=parseFloat($("#cvV",root).value),p=parseFloat($("#cvP",root).value);Object.assign(WS,{cvL:L,cvV:v,cvP:p});
-if(!(L>0&&v>0&&p>0)){$("#cvT",root).innerHTML="—";return;}
+const valid=[L,v,p].every(n=>Number.isFinite(n)&&n>0)&&["cvL","cvV","cvP"].every(id=>$("#"+id,root).validity.valid);
+const take=$("#cuTake"),status=$("#cuTakeStatus");
+if(take)take.disabled=!valid;
+if(status)status.textContent=valid?"":"Нет результата модуля 13: заполните допустимые длину, скорость и шаг.";
+if(!valid){delete WS.dwellMin;setOut(root,"cvT","—","мин");setOut(root,"cvN","—","шт");return;}
 const t=L/v;WS.dwellMin=t;setOut(root,"cvT",fmt(t,1),"мин");setOut(root,"cvN",fmt(v/p*60,0),"шт");};
 $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
 curesim(root){
@@ -4233,8 +4239,8 @@ root.innerHTML=`<div class="w-grid">
 <div class="field"><label>Уставка воздуха печи · <span class="unit">°C</span></label><input type="number" id="cuOv" step="5" min="140" max="280" value="${av("cuOv",200)}"></div>
 <div class="field"><label>Паспортная температура отверждения Tотв · <span class="unit">°C</span></label><input type="number" id="cuCure" step="5" min="120" max="250" value="${av("cuCure",180)}"></div>
 <div class="field"><label>Паспортная выдержка tном · <span class="unit">мин</span></label><input type="number" id="cuHold" step="1" min="1" max="30" value="${av("cuHold",15)}"></div>
-<div class="field"><label>Общее время в печи tпечь · <span class="unit">мин</span></label><input type="number" id="cuT" step="1" min="3" max="90" value="${av("cuT",WS.dwellMin||25)}"></div></div>
-<div class="w-actions"><button class="mini-btn" id="cuTake">← взять время в печи из калькулятора конвейера (модуль 13)</button></div>
+<div class="field"><label>Общее время в печи tпечь · <span class="unit">мин</span></label><input type="number" id="cuT" step="1" min="3" max="90" value="${av("cuT",25)}"></div></div>
+<div class="w-actions"><button class="mini-btn" id="cuTake" disabled aria-describedby="cuTakeStatus">← взять время в печи из калькулятора конвейера (модуль 13)</button></div><div class="w-note" id="cuTakeStatus" role="status">Нет результата модуля 13.</div>
 <div id="cuChart" style="margin-top:14px"></div>
 <div class="w-outs">${out("cuTau","τ = k·δ","мин")}${out("cuReach","Лаг: вышла на Tотв","мин")}${out("cuHoldOut","Выдержка при ≥ Tотв","мин")}${out("cuPmt","PMT на выходе","°C")}${out("cuCI","Cure Index","")}<div class="w-out"><div class="l">Вердикт симулятора</div><div style="margin-top:7px" id="cuB">—</div></div></div>
 <div class="w-note">Учебная модель: T(t) = Tвозд − (Tвозд − 20)·exp(−t/τ), τ = k·δ, где k = 1,20 мин/мм для стали и 0,80 мин/мм для алюминия (двусторонний обдув плоской стенки). Cure Index: CI = (1/tном)·∫2^((T−Tотв)/15)dt при T ≥ Tотв−20 °C (ниже — вклад 0), интеграл — трапеции с шагом 0,1 мин. CI ≥ 1 при выдержке короче паспортной означает лишь компенсацию температурой: допустимо только если паспорт порошка задаёт такую пару «температура–время». Массивные узлы и «кусты» подвески греются дольше — калибруйте термопарой на самой тяжёлой детали.</div>`;
@@ -4268,7 +4274,7 @@ g+=PP(d,"ac",2.8);
 if(tReach<=Td){g+=L(X(tReach),Y(Cure),X(tReach),230,"gd")+CC(X(tReach),Y(Cure),5,"fG")+T(Math.max(78,X(tReach)-12),Y(Cure)-14,"дошла до режима","tG","end");}
 g+=T(376,264,"минуты в печи →","tD","middle");
 $("#cuChart",root).innerHTML=S(720,272,g);};
-$("#cuTake",root).addEventListener("click",()=>{if(WS.dwellMin){$("#cuT",root).value=Math.round(WS.dwellMin*10)/10;calc();}});
+$("#cuTake",root).addEventListener("click",()=>{if(!$("#cuTake",root).disabled&&Number.isFinite(WS.dwellMin)&&WS.dwellMin>0){$("#cuT",root).value=Math.round(WS.dwellMin*10)/10;calc();}});
 $$("input,select",root).forEach(i=>i.addEventListener("input",calc));calc();},
 ovencurves(root){
 const SC=[
@@ -4545,7 +4551,7 @@ const checked=new Set(saved);
 let inner=`<div class="check-progress"><span class="cnt" id="ckCnt"></span><div class="bar"><i id="ckBar"></i></div><button class="mini-btn" id="ckReset">Сбросить отметки</button></div><div class="check-groups">`;
 let idx=0;const total=CHECKLIST.reduce((s,g)=>s+g[1].length,0);
 CHECKLIST.forEach(([gname,items])=>{inner+=`<div class="check-group"><h4>${gname}</h4>`;
-items.forEach(txt=>{const id="ck"+idx;inner+=`<label class="check-item"><input type="checkbox" data-ck="${id}" ${checked.has(id)?"checked":""}><span class="cbox">✓</span><span class="ctext">${txt}</span></label>`;idx++;});
+items.forEach(txt=>{const id="ck"+idx;inner+=`<label class="check-item"><input type="checkbox" data-ck="${id}" ${checked.has(id)?"checked":""}><span class="cbox" aria-hidden="true">✓</span><span class="ctext">${txt}</span></label>`;idx++;});
 inner+="</div>";});
 inner+=`</div><div id="ckDone" style="margin-top:14px"></div><div class="w-note">Перечень учебный; рабочий чек-лист берут из утверждённой инструкции участка и руководства линии. Отметки сохраняются в этом браузере.</div>`;
 root.innerHTML=inner;
