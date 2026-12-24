@@ -254,5 +254,28 @@ t("plan current glossary 77", planCurrent.includes("из 77"));
 t("plan current catalog limit 23", planCurrent.includes("Каталог дефектов (23)"));
 t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Каталог дефектов \(16\)|19 дефектов|19\/19|из 55|Каталог дефектов \(19\)|21 дефекта|21\/21|из 65|Каталог дефектов \(21\)/.test(planCurrent));
 
+
+// ILL-04. Те же функции, которые вызывают рисунки и виджеты пособия.
+{
+  const start = main.indexOf("const ILL=(()=>{");
+  const end = main.indexOf("const FIGS={", start);
+  const ill = vm.runInNewContext(main.slice(start, end) + "\nILL");
+  const first = ill.stage(), second = ill.stage();
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const check = (condition, message) => t(message, condition);
+  check(!/NaN|undefined|Infinity/.test(first) && first.includes('role="img"'), "ILL-04 · роль и конечные координаты");
+  check(ids(first).length > 0 && ids(first).every(id => !ids(second).includes(id)), "ILL-04 · независимые SVG для урока и печати");
+
+  for (const axis of ["vertical", "horizontal"]) {
+    check(first.split('data-cut="' + axis + '"').length === 7, "PC15 · шесть резов " + axis);
+  }
+  check(first.includes("25 ячеек") && first.includes('data-cell="selected"'), "PC15 · 5 × 5 ячеек");
+  check(ill.cycleMinutes(1,3) === 4 && ill.cycleMinutes(3,6) === 9, "PC13 · границы при последовательном проходе");
+  check(ill.cycleMinutes(3,6,1) === 8 && ill.cycleMinutes(1,3,2) === null, "PC13 · перекрытие учитывается один раз");
+  const fins = ill.sectionDraw();
+  check(["top","bottom"].every(k => fins.split('data-fin="' + k + '"').length === 7) &&
+    fins.includes('data-gap="2"') && !/\ssL[\s/>]/.test(fins), "PC16 · 6 + 6 рёбер и выноска в зазор");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
