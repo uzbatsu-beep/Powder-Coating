@@ -537,6 +537,31 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iCalc .iFields small{margin:0}
  .iCalc .iPresets button{flex:1 1 43%;padding:5px}
 }
+
+/* ILL-06 */
+.iFrame.iNew.iCut .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.iCut .iSection{min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.iCut .iSection b{display:block;text-align:center;padding:7px 4px;font:700 1rem/1.35 var(--txt);color:var(--ink)}
+.iCut .iSection svg.ill{width:100%;height:auto;margin:auto}
+.iCut .iLive .seg{margin-top:0;margin-bottom:0}
+.iCut .seg button{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 6px);min-height:44px}
+.iCut .iNodes{columns:2;column-gap:2em;padding:0 6px 0 2.1em;margin:2px 0;font:400 .94rem/1.45 var(--txt);color:var(--body)}
+.iCut .iNodes li{break-inside:avoid}
+.iCut .iNodes li::marker{font-weight:bold;color:var(--accent)}
+@media screen and (max-width:670px){
+ .iFrame.iNew.iCut .iArt{grid-template-columns:minmax(0,1fr)}
+ .iCut .iNodes{columns:1}
+}
+@media print{
+ .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
+ .iCut .iPrint .iSection svg.ill{max-height:47mm}
+ .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
+ .iCut .iPrint .iArt{margin-bottom:4pt}
+ .iCut .iPrint .iSection{background:white}
+}
+
+
 </style>
 </head>
 <body data-part="1">
@@ -746,7 +771,7 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'PC'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=15;
-const captions={"7": "Поле и осаждение в полости", "15": "Толщина покрытия и решётчатый надрез", "13": "Время в двух зонах гибридной печи", "16": "Межрёберный канал и пять зон контроля"};
+const captions={"2": "Окалина и стягивание плёнки", "9": "Контакт подвески", "11": "Механизм сшивки плёнки", "14": "Дефекты поверхности", "17": "Защита межрёберного канала","7": "Поле и осаждение в полости", "15": "Толщина покрытия и решётчатый надрез", "13": "Время в двух зонах гибридной печи", "16": "Межрёберный канал и пять зон контроля"};
 const basis="M16 · контроль покрытия, пример ISO 2409. На исходной сетке семь вертикальных и шесть горизонтальных линий. Подпись задаёт по шесть в обоих направлениях. В образце шаг и число резов общие для двух осей.";
 const note="Почему шесть резов в каждом направлении дают ровно 25 ячеек?";
 const stage=()=>pcDraw(st.PC15);
@@ -983,6 +1008,162 @@ function printCalc(frame){
  return cavityModes.map(([mode,label])=>`<b>${label}</b><div class="iPrintPair">${cavityPair(m,mode)}</div><div class="iLegend">${cavityLegend(mode,m)}</div>`).join('')+cavityTable(m)+cavityVerdict(m,'coat')+'<p>'+cavitySource+'</p>';
 }
 
+// ILL-06. Один набор геометрий и пояснений для экрана, печати и встроенных проверок.
+const cuts={},cutChoices={};
+const plane=(name,draw,h=226)=>({name,draw,h});
+const axis=(x,y,u,v)=>line(x,y,u,v,'dim',1.45,'14 4 3 4');
+const tag=(x,y,t,X,Y,c='accent')=>line(x,y,X,Y,c,1.8)+dot(X,Y,3.2,c)+badge(x,y,t,c,Math.max(32,14*String(t).length+12),30,20);
+const zone=(x,y,w,h,c='accent')=>rect(x,y,w,h,'none',c,2.4,2,'stroke-dasharray="6 3"');
+const mark=(x,y,c='bad')=>line(x-8,y-8,x+8,y+8,c,4)+line(x-8,y+8,x+8,y-8,c,4);
+const big=(x,y,t,c='ink')=>txt(x,y,t,c,21,1);
+function cutFrame(n,i=0,model){
+ const c=cuts[n],s=c.states[i];
+ return c.draw(i,model).map(({name,draw,h})=>'<div class="iSection"><b>'+esc(name)+'</b>'+
+  svg(324,h,s[0]+' · '+name+'. '+s[1],draw,false,code(n))+'</div>').join('');
+}
+function cutSummary(n,i){
+ const [title,seen,why,verify]=cuts[n].states[i];
+ return '<strong>'+esc(title)+'</strong><p><b>На схеме</b> · '+esc(seen)+'</p><p><b>'+ (cuts[n].diagnostic?'Гипотеза':'Как читать') +'</b> · '+esc(why)+'</p><p><b>Проверка</b> · '+esc(verify)+'</p>';
+}
+function cutBody(n,inside){
+ const c=cuts[n];
+ return '<p class="iQuestion">'+esc(c.question)+'</p><div class="iLive">'+
+  (c.states.length>1?'<div class="seg" role="group" aria-label="Сравнить варианты">'+c.states.map(([name],i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>':'')+
+  inside+(c.legend||'')+'<div role="status" aria-atomic="true" class="iSummary">'+cutSummary(n,0)+'</div></div><div class="iPrint"></div>';
+}
+function printCut(n,model){
+ const c=cuts[n];
+ return (c.legend||'')+c.states.map((_,i)=>'<div class="iPair"><div class="iArt">'+cutFrame(n,i,model)+'</div>'+cutSummary(n,i)+'</div>').join('');
+}
+function drawCut(frame,i){
+ const n=+frame.dataset.fig;
+ cutChoices[n]=i;
+ for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
+ frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
+ frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+}
+function mountCuts(main){
+ for(const f of main.querySelectorAll('.iCut')){
+   if(cutChoices[f.dataset.fig])drawCut(f,cutChoices[f.dataset.fig]);
+   f.onclick=e=>{const b=e.target.closest('[data-cut]');if(b)drawCut(f,+b.dataset.cut)};
+ }
+}
+
+cuts[2]={
+ question:'Что меняется при скруглении кромки, а что зависит от наличия окалины?',
+ states:[['Четыре кромки','В строке слева направо меняется только радиус. В столбце сверху вниз появляется слой окалины О с точками. Наружная полоса П — плёнка.','На острой кромке возможно локальное утонение. При наличии окалины даже на скруглении остаётся дополнительная граница под плёнкой.','На шлифе сравните толщины на плоскости и кромке. При отслоении определите, по какой границе произошёл отрыв.']],
+ cap:'Один масштаб и одинаковая толщина покрытия на плоскости. Показаны возможные профили после отверждения. Радиус и подготовку поверхности задают отдельно.',
+ draw(){return Array.from({length:4},(_,j)=>{
+  const radius=j%2,oxide=j>1;
+  return plane((radius?'Радиус':'Острая')+(oxide?' · с окалиной':' · без окалины'),p=>{
+   const face=d=>radius?`M28 ${53-d}H173A${48+d} ${48+d} 0 0 1 ${221+d} 101V161`:`M28 ${53-d}H${221+d}V161`;
+   const h=oxide?12:0;
+   let s=path(face(0)+'H28Z','ink',2,p('steel'));
+   if(oxide)s+=path(face(6),'ink',13)+path(face(6),'s1',10)+path(face(6),'ink',4,'none','stroke-dasharray="2 5"');
+   const outer=radius?face(h+17):`M28 ${36-h}H156Q191 ${36-h} ${224+h} ${50-h}Q${238+h} 76 ${238+h} 125V161`;
+   const inner=radius?`V101A${48+h} ${48+h} 0 0 0 173 ${53-h}H28Z`:`V${53-h}H28Z`;
+   return s+path(outer+`H${221+h}`+inner,'ink',1.8,'accent')+
+    (oxide?tag(118,103,'О',135,47):'')+tag(288,30,'П',radius?219+h*.7:223+h,radius?59-h*.7:52-h);
+  },181);
+ })}
+};
+function contactDetail(p,dirty){
+ const y=dirty?132:149;
+ return rect(19,149,286,56,p('steel'),'ink',2)+
+  path(`M126 16H198V68L162 ${y}L126 68Z`,'ink',2.4,p('al'))+
+  (dirty?path('M82 149L88 128L117 140L136 126L162 132L190 121L212 136L230 122L251 149Z','ink',2,p('poly')):'')+
+  tag(255,60,'К',184,72)+tag(62,94,dirty?'И':'Т',162,dirty?140:149)+rect(106,161,112,33,'s1')+big(162,186,'Деталь');
+}
+cuts[9]={
+ question:'Какой участок цепи охватывает контроль между деталью и конвейером?',
+ states:[
+ ['Чистый контакт','А — деталь, Б — шина конвейера. Между ними крюк К, рама Р и токосъёмник С. Т — точка касания металла.','Схема показывает участок А–Б. Дальнейший путь от шины до земли в этот участок не входит.','Сопоставьте обе точки, метод измерения и критерий с утверждённой картой линии. Состояние всей цепи оценивают отдельно.'],
+ ['Загрязнение','У острия К появился промежуточный слой И. Остальные части цепи на схеме не изменились.','Загрязнение может увеличить переходное сопротивление. Причина также возможна на раме или токосъёмнике.','Локализуйте участок по карте контроля и сравните результаты до и после обслуживания контакта.']
+ ],
+ cap:'Пример цепи подвески. Концы выделенного участка отмечены кружками, продолжение к земле показано тонкой линией. Увеличение развёрнуто вдоль нормали к контакту.',
+ draw(i){return [
+  plane('Полный путь · участок А–Б',p=>rect(48,22,207,18,p('steel'),'ink',2)+
+   rect(119,40,52,16,p('tube'),'ink',2)+rect(131,56,28,47,p('steel'),'ink',2)+
+   rect(81,93,128,15,p('tube'),'ink',2)+path('M145 108V148Q145 178 121 178Q98 178 98 157V144','ink',9)+
+   path('M60 129H122V156H109V141H86V181H193V210H60Z','ink',2,p('steel'))+
+   path('M163 195H72V136H98V159Q98 178 121 178Q145 178 145 148V31H205','accent',4)+
+   line(255,31,281,31,'ink',2)+line(281,31,281,100,'ink',2)+series(3,j=>line(263+j*6,100+j*7,299-j*6,100+j*7,'ink',2))+
+   zone(82,121,35,38)+tag(247,193,'А',163,195)+tag(247,63,'Б',205,31)+tag(61,62,'С',123,48)+tag(222,108,'Р',197,99)+tag(205,151,'К',147,144)+
+   (i?rect(92,140,12,6,'warn','ink',1):'')),
+  plane(i?'К · слой на острие':'К · металл по металлу',p=>contactDetail(p,i))]
+ }
+};
+cuts[11]={
+ question:'Откуда при сшивке может появиться вода и когда она останется в плёнке?',
+ states:[
+ ['TGIC','Карбоксильная группа полиэфира присоединяется по эпоксидному циклу TGIC. Справа показан сплошной слой.','В этой реакции присоединения вода не выделяется. Газ из подложки или влага порошка всё равно могут дать поры.','Сопоставьте дефекты с подготовкой подложки, фактической толщиной и режимом отверждения.'],
+ ['HAA · выход','При этерификации карбоксильных групп гидроксиалкиламидом (HAA) выделяется вода. Пузырёк выходит через подвижный расплав.','До гелеобразования поверхность может успеть выровняться. Выделение воды само по себе ещё не означает брак.','Сверьте температурную кривую детали с техническим описанием порошка и осмотрите поверхность.'],
+ ['HAA · захват','В утолщённой зоне под схватившейся поверхностью остаётся полость 1. На соседнем участке виден открытый канал 2.','При росте вязкости выход воды затруднён. По одному каналу нельзя отличить воду реакции от газа подложки.','Сравните шлифы тонкого и толстого участков и контрольную непористую подложку при том же режиме.']
+ ],
+ cap:'Механизмы показаны условно, без молекулярного масштаба. Допустимая толщина и режим относятся к конкретной рецептуре и техническому описанию (TDS).',
+ draw(i){return [
+  plane('Реакция · функциональные группы',p=>big(162,28,'Полиэфир')+rect(14,48,114,42,'s2','edge',2,5)+big(71,76,'–COOH')+
+    big(145,76,'+')+rect(162,48,148,42,'s2','edge',2,5)+big(236,76,i?'HO– (HAA)':'Эпоксицикл')+
+    arrow(162,95,162,132,'info',3)+big(162,158,i?'Эфирная связь':'Раскрытие цикла')+
+    (i?big(162,197,'+ H₂O','info'):big(162,197,'Без выхода H₂O','info'))),
+  plane(i===2?'Разрез · после геля':'Разрез · участок плёнки',p=>{
+    const top=i===2?60:102;
+    return rect(18,172,288,39,p('steel'),'ink',2)+rect(18,top,288,172-top,p('poly'),'ink',2)+
+     (i===1?dot(137,134,14,'s1','info',2)+dot(158,90,11,'s1','info',2)+arrow(170,79,192,42,'info',3)+big(228,33,'H₂O'):
+     i===2?oval(98,120,31,24,'s1','ink',2)+path('M202 57L210 121Q188 152 223 151Q252 150 232 122L237 57','ink',2,'s1')+
+      tag(67,32,'1',92,104)+tag(266,28,'2',220,86):big(162,57,'Сплошной слой'));
+  })]}
+};
+cuts[14]={
+ diagnostic:true,question:'Какая форма в разрезе А–А соответствует следу на поверхности?',
+ states:[
+ ['Пинхол','Точечное отверстие. Канал идёт от поры основы через всю толщину плёнки.','Возможен выход газа из подложки. Похожее отверстие может образоваться при сшивке HAA.','На последовательных шлифах проверьте связь с порой основы. Сравните с пробой на непористой пластине.'],
+ ['Кратер','Округлый ободок и чаша. Под её дном в этом примере сохранился слой покрытия.','Локальное нарушение смачивания возможно из-за загрязнения. Похожий след бывает после выхода пузырька.','Проверьте дно чаши на постороннюю частицу и сопоставьте с контрольной пластиной после очистки.'],
+ ['Шагрень','Чередуются протяжённые светлые и тёмные полосы. Верхняя граница волнистая, граница с металлом прямая.','Возможен недостаточный розлив. Следует исключить исходный рельеф основы.','Сравните профиль до окраски и после неё, толщину плёнки и температурную кривую детали.']
+ ],
+ cap:'Схемы без масштаба, не микрофотографии. Вид сверху задаёт линию шлифа. Признак на одном сечении не устанавливает причину дефекта.',
+ draw(i){return [
+  plane('Вид сверху · линия шлифа',p=>rect(44,23,236,177,'s2','edge',2,3)+
+   (i===2?series(5,j=>group('translate('+(60+j*43)+' 0)',path('M0 26Q21 60 0 111T0 198','al',19)+path('M0 26Q21 60 0 111T0 198','edge',2))):
+    i?dot(162,112,63,p('part'),'edge',2.3)+dot(162,112,53,'s2','edge',1.7)+dot(162,112,7,'ink'):dot(162,112,17,p('tube'),'edge',2)+dot(162,112,9,'ink'))+
+   axis(35,112,288,112)+big(21,119,'А')+big(303,119,'А')),
+  plane('А–А · через центр следа',p=>{
+   const shape=['M20 82H142L152 100V159H172V100L182 82H304','M20 82H92C117 82 110 139 162 139S207 82 232 82H304',
+   'M20 82Q32 61 43 82T66 82T89 82T112 82T135 82T158 82T181 82T204 82T227 82T250 82T273 82T304 82'][i];
+   return rect(20,159,284,46,p('steel'),'ink',2)+path(shape+'V159H20Z','ink',2,p('poly'))+
+    (i===0?path('M152 156V162C100 201 219 202 172 162V156','ink',2,'s1'):i===1?dot(162,132,7,'ink'):'')+
+    arrow(162,18,162,i===1?119:70,'info',3);
+  })]}
+};
+
+function grooveProfile(mode,p){
+ // Одинаковая геометрия HP36 и PC17. Вход, середина и корень на одних отметках.
+ const face='M27 67H120V181Q120 191 130 191H194Q204 191 204 181V67H297';
+ let s=path(face+'V216H27Z','ink',2,p(mode==='die'?'steel':'al'));
+ const primer=mode==='duplex';
+ if(primer){
+   const bed='M27 62H125V181Q125 186 130 186H194Q199 186 199 181V62H297';
+   s+=path(bed,'ink',10)+path(bed,'s1',7)+path(bed,'info',3,'none','stroke-dasharray="3 4"');
+ }
+ for(const mirror of [0,1]){
+  const t=mirror?'translate(324 0) scale(-1 1)':'translate(0 0)';
+  if(mode==='die')s+=group(t,path('M27 63H124V123','info',6)+path('M124 138V150','info',4)+arrow(86,12,138,55,'info',2.4));
+  else s+=group(t,group(primer?'translate(9 -9)':'translate(0 0)',
+   path('M27 67V58H91Q140 39 138 70Q129 92 122 143L120 155V67Z','ink',1.8,'accent')+
+   series(4,k=>dot(76+k*18,23+(k%2)*12,3.8,'edge'))));
+ }
+ if(mode==='die')s+=path('M143 188H169','info',4);
+ return s+tag(81,99,'1',120,78)+tag(81,148,'2',120,130)+tag(250,176,'3',162,191);
+}
+cuts[17]={
+ question:'Что видно у входа в паз, в середине стенки и у корня?',
+ states:[
+ ['Порошок и грунт','На обеих схемах одинаковый паз отливки. Сплошная полоса — порошок с наплывом у входа. На правом виде тонкий контур с прерывистой линией — грунт.','Глубина может экранироваться при электростатическом напылении. Справа показан возможный результат катодного электроосаждения грунта (KTL) перед нанесением порошка.','На поперечном шлифе проверьте отдельно толщину и сплошность обоих слоёв в точках 1, 2 и 3. Сравните с требованиями к системе покрытия.']
+ ],
+ cap:'Условные толщины. 1 — вход, 2 — середина, 3 — корень. Покрытие в глубине требует проверки на изделии. Вывод о стойкости или соответствии DIN 55900 требует протокола испытаний.',
+ draw(){return [plane('Отливка · один порошок',p=>grooveProfile('single',p)),plane('Отливка · KTL и порошок',p=>grooveProfile('duplex',p))]}
+};
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const name=captions[n],cap=esc(b.cap);
@@ -996,6 +1177,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ if(cuts[n])return '<div class="blk figwrap iFrame iNew iCut" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+cutBody(n,inside)+'<div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  // Расчёт и иллюстрация имеют один набор полей. WID остаётся в указателе поиска.
  if(n===7)return '<div class="blk figwrap iFrame iNew iCalc" data-fig="'+n+'" data-ill="'+k+'" data-widget="faraday" role="group" aria-label="'+title+'">'+
    head+'<div class="w-body">'+cavityBody(inside)+'</div><div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
@@ -1071,6 +1254,10 @@ function configure(){
  });
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCut')){
+   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   frame.classList.add('has-print');
+ }
  for(const frame of document.querySelectorAll('.iCalc')){
    frame.querySelector('.iPrint').innerHTML=printCalc(frame);
    frame.classList.add('has-print');
@@ -1087,6 +1274,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ mountCuts(main);
  if(!initialized){
    initialized=true;
    main.addEventListener('click',ev=>{
@@ -1120,7 +1308,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {connectCalc,cavityModel,cavityBase,cavityPair,cavityReference,drawCavity,block,mount,stage,ovenChart,sectionDraw,cycleMinutes};
+return {connectCalc,cavityModel,cavityBase,cavityPair,cavityReference,drawCavity,cutFrame,printCut,block,mount,stage,ovenChart,sectionDraw,cycleMinutes};
 })();
 
 const FIGS={
@@ -1219,63 +1407,7 @@ b+=L(24,332,52,332,"ac","",2.2)+ARR(56,332,"fA")+T(64,336,"движение де
 b+=L(226,332,254,332,"bd","3 3",1.8)+ARR(258,332,"fD")+T(266,336,"передача и усиление дефекта вниз по линии","tB ts");
 b+=T(804,336,"ориентиры — уточнять по паспорту порошка и линии","tD ts","end");
 return S(820,348,b);},
-2:()=>{let b=T(410,22,"Лазерная кромка в разрезе: стягивание плёнки (pull-back) и скол окалины vs скругление","tI tb","middle");
-b+=T(200,46,"Острая кромка 90° после лазера (риск)","tB","middle")+T(630,46,"Скруглённая кромка R 0,3–1,0 мм (норма)","tG","middle");
-// left panel: sharp laser-cut steel with hatching
-b+=`<path d="M40,264 L40,136 L332,136 L332,264 Z" fill="var(--s3)" stroke="var(--line2)" stroke-width="1.3"/>`;
-for(let hx=56;hx<=316;hx+=26){b+=L(hx,264,hx+26,238,"ln","3 5",1);}
-// brittle laser oxide scale (FeO/Fe3O4) on top and vertical cut face
-b+=RC(40,126,292,10,"fDim",'opacity=".9"',0)+RC(322,136,10,128,"fDim",'opacity=".9"',0);
-// coating pulled back by surface tension from 90 deg corner
-b+=`<path d="M40,104 L276,104 Q306,104 316,120 L316,126 L40,126 Z" fill="var(--acc)" opacity=".55"/>`;
-b+=PP("M40,104 L276,104 Q306,104 316,120","ac",2.6);
-b+=`<path d="M332,168 Q344,180 344,200 L344,264 L332,264 Z" fill="var(--acc)" opacity=".55"/>`;
-b+=PP("M332,168 Q344,180 344,200 L344,264","ac",2.6);
-// lifted scale chip + red crack + moisture ingress arrow
-b+=PP("M312,118 L342,102","ac",2.6)+L(340,106,322,136,"bd","",2.4);
-b+=T(350,96,"влага + O₂","tC ts")+L(352,102,336,118,"cy","",1.6);
-// surface tension pull-back vectors
-b+=L(294,114,264,114,"wn","",1.8)+`<path d="M258,114 l8,-4 v8 z" fill="var(--warn)"/>`;
-b+=T(250,94,"поверхностное натяжение стягивает расплав","tW ts","end");
-// underfilm corrosion creep
-b+=PP("M168,144 L318,144","bd",1.8,"3 3");
-[[252,143],[276,140],[298,145],[316,142]].forEach(([x,y])=>{b+=CC(x,y,3,"fD");});
-// callouts left
-b+=T(44,74,"плёнка 60–80 мкм","tA ts")+L(92,80,92,102,"ac","",1.4);
-b+=T(324,132,"","tB ts");
-b+=T(200,74,"хрупкая окалина FeO/Fe₃O₄","tD ts","middle")+L(200,80,200,124,"ln","3 3",1.2);
-b+=T(46,162,"подплёночная коррозия","tB ts")+T(46,176,"от трещины по окалине","tB ts");
-b+=T(186,216,"сталь (основной металл)","tI","middle");
-b+=T(348,150,"< 15–20 мкм","tB ts");
-// left verdict
-b+=RC(32,276,320,44,"fD",'opacity=".08"',8)+RC(32,276,320,44,"fN",'stroke="var(--bad)" stroke-width="1.1"',8);
-b+=T(192,295,"Утончение на углу < 20 мкм · скол по окалине","tB ts","middle");
-b+=T(192,310,"первый очаг ржавчины в камере солевого тумана","tD ts","middle");
-// middle treatment transition
-b+=RC(372,154,92,74,"fS2","sL",8);
-b+=T(418,172,"Снятие окалины","tI ts","middle")+T(418,187,"+ скругление","tA ts","middle")+T(418,220,"травление / зачистка","tD ts","middle");
-b+=L(382,201,446,201,"ac","",2.2)+ARR(454,201,"fA");
-// right panel: rounded steel + conversion + uniform film
-b+=`<path d="M484,264 L484,166 Q484,132 518,132 L776,132 L776,264 Z" fill="var(--s3)" stroke="var(--line2)" stroke-width="1.3"/>`;
-for(let hx=500;hx<=750;hx+=26){b+=L(hx,264,hx+26,238,"ln","3 5",1);}
-// thin green conversion layer wrapping the radius
-b+=PP("M484,264 L484,166 Q484,129 518,129 L776,129","gd",2.6);
-// uniform powder coating band over the radius
-b+=`<path d="M466,264 L466,166 Q466,112 518,112 L776,112 L776,128 L518,128 Q482,128 482,166 L482,264 Z" fill="var(--acc)" opacity=".5"/>`;
-b+=PP("M466,264 L466,166 Q466,112 518,112 L776,112","ac",2.6);
-// radius center & dimension
-b+=L(518,166,518,132,"ln","3 3",1.2)+L(484,166,518,166,"ln","3 3",1.2)+L(518,166,494,142,"gd","",1.6)+CC(518,166,3,"fG");
-b+=T(532,164,"R 0,3–1,0 мм","tG ts");
-// thickness arrows on flat and corner
-b+=L(680,112,680,128,"gd","",1.6)+T(688,124,"60–80 мкм","tG ts");
-b+=T(630,86,"ровный слой по плоскости и радиусу","tG ts","middle")+L(630,92,630,110,"gd","",1.4);
-b+=T(630,104,"конверсионный слой (зелёный) по чистому металлу","tD ts","middle");
-b+=T(630,216,"сталь (чистая поверхность)","tI","middle");
-// right verdict
-b+=RC(470,276,320,44,"fG",'opacity=".08"',8)+RC(470,276,320,44,"fN",'stroke="var(--ok)" stroke-width="1.1"',8);
-b+=T(630,295,"Нет окалины · нет эффекта pull-back на кромке","tG ts","middle");
-b+=T(630,310,"равномерный барьер и адгезия по всему контуру","tD ts","middle");
-return S(820,334,b);},
+2:()=>ILL.cutFrame(2),
 3:()=>{let b=T(410,22,"Гранулометрия порошка (PSD): дифференциальная и кумулятивная кривые","tI tb","middle");
 const X=v=>70+v/115*690,Y=v=>232-v/100*184;
 // tinted zones
@@ -1528,53 +1660,7 @@ b+=T(749,220,"Металлики","tD ts","middle")+T(749,233,"dry-blend:","tD t
 b+=T(749,276,"подробнее:","tD ts","middle")+T(749,290,"виджет reclaim","tA ts","middle");
 b+=T(410,338,"кабина держит разрежение: порошок не уходит в цех; регулярный сброс мелочи сохраняет гранулометрию","tD ts","middle");
 return S(820,350,b);},
-9:()=>{let b=T(410,22,"Цепь заземления подвески: от детали до шины и физика контакта","tI tb","middle");
-// conveyor I-beam
-b+=RC(24,52,456,12,"fDim",'opacity=".75"',2)+T(24,44,"шина конвейера","tD ts");
-// trolley / collector
-b+=RC(168,50,32,18,"fS","sL",3)+T(184,42,"токосъёмник","tI ts","middle");
-// hanger rod + hook
-b+=PP("M184,68 L184,104 q0,12 12,12","ln",2.2);
-// part
-b+=RC(108,116,152,78,"fS","sL",8)+T(184,160,"деталь (+)","tI","middle")+T(184,176,"потенциал земли","tD ts","middle");
-// hook contact point highlighted
-b+=CC(198,114,7,"fN",'stroke="var(--bad)" stroke-width="2"')+CC(198,114,2.5,"fD");
-b+=L(205,110,270,84,"bd","3 3",1.5);
-// zoom-in inset: clean vs ash-insulated contact
-b+=RC(272,68,186,126,"fS2",'stroke="var(--line2)" stroke-width="1.2"',8);
-b+=T(365,86,"Увеличение: острие крюка","tI ts","middle");
-// clean contact
-b+=RC(284,96,162,38,"fG",'opacity=".08"',6)+RC(284,96,162,38,"fN",'stroke="var(--ok)" stroke-width="1"',6);
-b+=`<path d="M298,104 L308,118 L318,104 Z" fill="var(--dim)"/>`+L(292,120,324,120,"gd","",2);
-b+=T(332,112,"Чистый металл–металл","tG ts")+T(332,126,"R ≤ 1 МОм · ток проходит","tD ts");
-// ash/powder insulated contact
-b+=RC(284,144,162,40,"fD",'opacity=".08"',6)+RC(284,144,162,40,"fN",'stroke="var(--bad)" stroke-width="1"',6);
-b+=`<path d="M298,152 L308,164 L318,152 Z" fill="var(--dim)"/>`+RC(294,164,28,5,"fW",'opacity=".9"',1)+L(292,171,324,171,"ln","",2);
-b+=T(332,160,"Нагар / зола / порошок","tB ts")+T(332,174,"изолятор · R > 100 МОм!","tB ts");
-// ground busbar + earth symbol (routed cleanly outside zoom-in box)
-b+=L(478,64,478,166,"gd","",2.2);
-b+=L(462,166,494,166,"gd","",2)+L(468,172,488,172,"gd","",1.8)+L(474,178,482,178,"gd","",1.6);
-b+=T(478,194,"шина земли","tG ts","middle");
-// megohmmeter card on right
-b+=RC(506,48,298,146,"fS2","sL",8)+T(655,68,"Контроль мегомметром до окраски","tI ts","middle");
-b+=CC(562,118,22,"fN",'stroke="var(--ok)" stroke-width="1.8"')+L(562,118,574,106,"gd","",2.2);
-b+=`<text x="562" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">МОм</text>`;
-b+=T(600,98,"• Норма: ≤ 1 МОм","tG ts");
-b+=T(600,115,"• Предупреждение: 1–10 МОм","tW ts");
-b+=T(600,132,"• Стоп линии: > 10 МОм","tB ts");
-b+=T(600,152,"Замер: деталь ↔ шина земли","tD ts");
-b+=T(600,168,"Чистка крюков: отжиг / смывка /","tD ts")+T(600,181,"песок + обдув золы с острия","tD ts");
-// numbered 5-link weakest-link chain
-const chain=[["Деталь","зона контакта"],["Крюк","чистое острие"],["Рама","подвески"],["Токосъёмник","конвейера"],["Шина","заземления"]];
-chain.forEach((c,i)=>{
-const x=16+i*160;
-b+=RC(x,216,144,46,"fS2","sL",8);
-b+=CC(x+16,228,9,"fA")+`<text x="${x+16}" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#0a0d12">${i+1}</text>`;
-b+=T(x+80,234,c[0],"tI","middle")+T(x+80,250,c[1],"tD ts","middle");
-if(i<4){b+=L(x+144,239,x+156,239,"ac","",2)+ARR(x+160,239,"fA");}
-});
-b+=T(410,284,"Разрыв в любом из 5 звеньев → слабый перенос, проплешины, повышенный Фарадей и риск искрового пробоя","tB ts","middle");
-return S(820,300,b);},
+9:()=>ILL.cutFrame(9),
 10:()=>{let b=T(410,22,"Стадии отверждения порошка: температура детали и U-кривая вязкости расплава","tI tb","middle");
 const X=v=>70+v/30*650,Y=t=>242-(t-20)/205*190;
 // 4 stage zones
@@ -1612,41 +1698,7 @@ b+=RC(18,288,784,40,"fS2","sL",8);
 b+=T(30,305,"Физика розлива:","tC ts")+T(114,305,"у плёнки есть только короткое окно минимума вязкости (стадия 2) до точки геля.","tD ts");
 b+=T(30,320,"Медленный прогрев или старый порошок не дают вязкости упасть → текстура фиксируется гелем как «апельсиновая корка».","tD ts");
 return S(820,340,b);},
-11:()=>{let b=T(410,22,"Химия сшивки полиэфиров: TGIC (полиприсоединение) vs Primid / HAA (конденсация)","tI tb","middle");
-// Left panel: TGIC
-b+=RC(16,42,386,282,"fS2","sL",10)+T(209,63,"TGIC · без выделения газа (до 200–250 мкм)","tG","middle");
-b+=T(209,79,"полиприсоединение: побочные летучие не образуются","tD ts","middle");
-b+=RC(36,206,346,30,"fS","sL",2)+T(209,225,"подложка (сталь / алюминий)","tD ts","middle");
-b+=RC(36,112,346,94,"fA",'opacity=".42"',0);
-for(let gx=64;gx<=314;gx+=50){b+=L(gx,128,gx+24,142,"gd","",1.3)+L(gx+24,128,gx,142,"gd","",1.3)+CC(gx+12,135,2.5,"fG");}
-b+=T(186,164,"сплошная сшитая плёнка без пор","tI ts","middle")+T(186,182,"пар H₂O не образуется → толстый слой безопасен","tG ts","middle");
-b+=L(366,112,366,206,"gd","",1.6)+`<path d="M366,110 l-3.5,7 h7 z" fill="var(--ok)"/><path d="M366,208 l-3.5,-7 h7 z" fill="var(--ok)"/>`;
-b+=T(358,154,"180–200","tG ts","end")+T(358,167,"мкм","tG ts","end");
-b+=RC(32,248,354,64,"fW",'opacity=".08"',6)+RC(32,248,354,64,"fN",'stroke="var(--warn)" stroke-width="1"',6);
-b+=T(209,266,"Плюс: широкий допуск толщины за один проход","tG ts","middle");
-b+=T(209,283,"Минус (EU REACH): мутаген кат. 1B — вытеснен","tW ts","middle");
-b+=T(209,299,"в европейской архитектуре системами TGIC-free","tD ts","middle");
-// Right panel: Primid / HAA
-b+=RC(418,42,386,282,"fS2","sL",10)+T(611,63,"Primid (HAA) · выделяет пар H₂O (потолок 90–100 мкм)","tW","middle");
-b+=T(611,79,"поликонденсация: 3–5 % массы сшивателя → водяной пар","tD ts","middle");
-b+=RC(434,206,354,30,"fS","sL",2)+T(611,225,"подложка (даже идеально чистая и сухая)","tD ts","middle");
-// Normal HAA 70-80 um
-b+=RC(434,158,152,48,"fG",'opacity=".38"',0);
-[466,510,554].forEach(x=>{b+=L(x,164,x,136,"gd","",1.5)+`<path d="M${x},131 l-3.5,7 h7 z" fill="var(--ok)"/>`+CC(x,154,3,"fN",'stroke="var(--ok)" stroke-width="1.2"');});
-b+=T(510,106,"DFT 70–80 мкм","tG ts","middle")+T(510,120,"пар H₂O выходит свободно","tD ts","middle")+T(510,186,"ровная плёнка","tI ts","middle");
-b+=L(600,92,600,206,"ln","4 4",1.2);
-// Over-thick HAA > 110 um
-b+=RC(614,118,174,88,"fD",'opacity=".34"',0)+L(614,118,788,118,"bd","",2.2);
-b+=T(701,96,"DFT > 110 мкм · гель запер пар","tB ts","middle");
-[[646,166,4.5],[682,150,5],[716,170,4.5],[752,154,5]].forEach(([x,y,r])=>{b+=CC(x,y,r,"fN",'stroke="var(--bad)" stroke-width="1.4"');});
-b+=`<path d="M676,140 L682,116 L688,140" fill="none" stroke="var(--bad)" stroke-width="1.5"/>`+CC(682,112,4,"fN",'stroke="var(--bad)" stroke-width="1.3"');
-b+=`<path d="M746,142 L752,116 L758,142" fill="none" stroke="var(--bad)" stroke-width="1.5"/>`+CC(752,112,4,"fN",'stroke="var(--bad)" stroke-width="1.3"');
-b+=T(701,194,"пинхолы и микропоры","tB ts","middle");
-b+=RC(434,248,354,64,"fG",'opacity=".08"',6)+RC(434,248,354,64,"fN",'stroke="var(--ok)" stroke-width="1"',6);
-b+=T(611,266,"Плюс: TGIC-free / REACH-совместим (база фасадов)","tG ts","middle");
-b+=T(611,283,"Правило цеха: держать DFT ≤ 90–100 мкм за проход","tA ts","middle");
-b+=T(611,299,"наплывы > 110 мкм закипают порами даже без пор металла","tD ts","middle");
-return S(820,336,b);},
+11:()=>ILL.cutFrame(11),
 12:()=>{let b=T(410,22,"Прогрев детали vs воздуха печи: тонкий лист и массивная деталь в одной печи","tI tb","middle");
 const X=v=>70+v/30*680,Y=t=>236-(t-20)/210*184;
 const Tair=205,T0=25,Tcure=180;
@@ -1692,87 +1744,10 @@ b+=RC(18,282,784,36,"fS2","sL",8);
 b+=T(410,304,"Правило печи: время в печи ≠ время отверждения — режим задают по самому массивному узлу (PMT), проверяя перегрев тонкого","tI ts","middle");
 return S(820,330,b);},
 13:()=>ILL.ovenChart(),
-14:()=>{let b=T(410,22,"Микроразрезы типовых дефектов плёнки: физика образования и первопричина","tI tb","middle");
-const P=[
-{x:16,n:"1",t:"Газовая пора / прокол",c1:"Причина: пористое литьё, влага, оцинковка",c2:"Лечение: дегазация + anti-gassing"},
-{x:284,n:"2",t:"Кратер / «рыбий глаз»",c1:"Причина: силикон, масло, конденсат",c2:"Лечение: обезжиривание, фильтры"},
-{x:552,n:"3",t:"Апельсиновая корка",c1:"Причина: высокий DFT, перезаряд, старый",c2:"Лечение: 60–80 мкм, снизить кВ, режим"}];
-P.forEach((p,i)=>{
-b+=RC(p.x,42,252,208,"fS2","sL",10);
-b+=RC(p.x+10,50,20,16,"fA",'opacity=".9"',4)+`<text x="${p.x+20}" y="61.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0a0d12">${p.n}</text>`;
-b+=T(p.x+134,62,p.t,"tI","middle");
-// hatched metal substrate
-b+=RC(p.x+12,188,228,48,"fS","sL",2);
-for(let hx=p.x+24;hx<=p.x+216;hx+=24){b+=L(hx,236,hx+18,218,"ln","3 4",1);}
-if(i>0)b+=T(p.x+126,216,"металлическая подложка","tD ts","middle");
-// bottom cause/remedy box
-b+=RC(p.x,260,252,54,"fS2","sL",8);
-b+=T(p.x+126,280,p.c1,"tB ts","middle")+T(p.x+126,298,p.c2,"tG ts","middle");
-});
-// 1: Outgassing pinhole channel from cast pore through molten film
-b+=RC(28,118,228,70,"fA",'opacity=".48"',0);
-b+=`<path d="M124,210 L132,126 Q142,110 152,126 L160,210 Z" fill="var(--bg)"/>`;
-b+=CC(142,106,7,"fN",'stroke="var(--bad)" stroke-width="1.5"');
-b+=CC(188,214,4.5,"fN",'stroke="var(--dim)" stroke-width="1.3"');
-b+=L(142,196,142,134,"bd","",2)+`<path d="M142,126 l-4.5,9 h9 z" fill="var(--bad)"/>`;
-b+=T(118,154,"газ / пар","tB ts","end")+T(118,167,"H₂O ↑","tB ts","end");
-b+=T(166,102,"лопнувший пузырь","tB ts")+T(40,216,"подложка с порой","tD ts");
-b+=T(142,88,"пробивает расплав до геля","tD ts","middle");
-// 2: Crater / fisheye with Marangoni outward tension arrows
-b+=`<path d="M296,118 L374,118 C392,154 428,154 446,118 L524,118 L524,188 L296,188 Z" fill="var(--acc)" opacity=".48"/>`;
-b+=CC(410,149,5.5,"fD");
-b+=T(410,174,"капля силикона / масла (низкое σ)","tB ts","middle");
-// Marangoni outward arrows
-b+=L(392,128,360,128,"wn","",1.8)+`<path d="M354,128 l8,-4 v8 z" fill="var(--warn)"/>`;
-b+=L(428,128,460,128,"wn","",1.8)+ARR(466,128,"fW");
-b+=T(410,96,"расплав убегает от загрязнения (← σ →)","tW ts","middle");
-// 3: Orange peel — wavy surface with variable thickness markers
-let peel="M564,124";for(let i=1;i<=8;i++){peel+=` q14,${i%2?-18:18} 28.5,0`;}
-peel+=" L792,124 L792,188 L564,188 Z";
-b+=`<path d="${peel}" fill="var(--acc)" opacity=".48"/>`;
-b+=L(578,116,578,188,"bd","2 2",1.3)+T(582,156,"max","tB ts");
-b+=L(606,133,606,188,"cy","2 2",1.3)+T(610,174,"min","tC ts");
-b+=T(678,88,"волна поверхности: плёнка не","tA ts","middle")+T(678,101,"успела растечься до точки геля","tD ts","middle");
-return S(820,326,b);},
+14:()=>ILL.cutFrame(14),
 15:()=>ILL.stage(),
 16:()=>ILL.sectionDraw(),
-17:()=>{let b=T(410,22,"Межрёберный канал радиатора: одиночный порошок vs DIN 55900 (KTL + порошок)","tI tb","middle");
-// Left panel: Powder only
-b+=RC(16,42,386,272,"fS2","sL",10)+T(209,64,"Только порошок (риск коррозии в канале)","tB","middle");
-// Two deep fins + bottom wall
-b+=RC(54,104,38,144,"fS","sL",3)+RC(326,104,38,144,"fS","sL",3)+RC(54,234,310,14,"fS","sL",2);
-// Picture-frame heavy build-up on fin tips (>120 um)
-b+=RC(46,90,54,18,"fA",'opacity=".9"',3)+RC(318,90,54,18,"fA",'opacity=".9"',3);
-b+=RC(46,108,8,56,"fA",'opacity=".75"',1)+RC(364,108,8,56,"fA",'opacity=".75"',1);
-b+=PP("M92,108 L92,150 M326,108 L326,150","ac",2.6);
-// Electric field lines failing to enter deep channel
-b+=PP("M209,78 C154,82 116,90 98,96","cy",1.6,"5 4")+PP("M209,78 C264,82 302,90 320,96","cy",1.6,"5 4");
-b+=L(209,82,209,144,"bd","3 4",1.8)+T(209,162,"поле E ≈ 0 в глубине","tB ts","middle");
-b+=T(209,182,"голый металл (0–15 мкм)","tB","middle")+T(209,198,"конденсат → очаги коррозии","tD ts","middle");
-b+=T(73,82,"наплывы > 120 мкм","tA ts","middle")+T(209,224,"«картинная рама» на кромках, просветы на дне","tB ts","middle");
-// Left verdict
-b+=RC(32,262,354,40,"fD",'opacity=".08"',6)+RC(32,262,354,40,"fN",'stroke="var(--bad)" stroke-width="1"',6);
-b+=T(209,280,"Итог: глубокий канал не защищён, на кромках перерасход","tB ts","middle");
-b+=T(209,294,"и сколы — не проходит коррозионные тесты в щелях","tD ts","middle");
-// Right panel: DIN 55900 (KTL/anaphoresis + powder)
-b+=RC(418,42,386,272,"fS2","sL",10)+T(611,64,"DIN 55900: KTL / анафорез + порошок","tG","middle");
-// Two deep fins + bottom wall
-b+=RC(456,104,38,144,"fS","sL",3)+RC(728,104,38,144,"fS","sL",3)+RC(456,234,310,14,"fS","sL",2);
-// Continuous green KTL/anaphoresis primer over FULL depth & bottom (15-25 um)
-b+=RC(494,104,8,130,"fG",'opacity=".9"',0)+RC(720,104,8,130,"fG",'opacity=".9"',0)+RC(494,226,234,8,"fG",'opacity=".9"',0);
-b+=RC(448,104,8,130,"fG",'opacity=".85"',0)+RC(766,104,8,130,"fG",'opacity=".85"',0);
-// Finish powder coat on outer surfaces & upper channel (60-80 um)
-b+=RC(446,92,56,14,"fA",'opacity=".88"',2)+RC(720,92,56,14,"fA",'opacity=".88"',2);
-b+=RC(440,106,8,100,"fA",'opacity=".75"',1)+RC(774,106,8,100,"fA",'opacity=".75"',1);
-b+=T(611,134,"1 · KTL / анафорез (погружение)","tG","middle")+T(611,150,"15–25 мкм по всей глубине канала","tG ts","middle");
-b+=T(611,176,"2 · Финишный порошок (60–80 мкм)","tA ts","middle")+T(611,192,"внешний вид, глянец, УФ и механика","tD ts","middle");
-b+=T(611,218,"сплошной грунтовый барьер до самого дна","tG ts","middle");
-// Right verdict
-b+=RC(434,262,354,40,"fG",'opacity=".08"',6)+RC(434,262,354,40,"fN",'stroke="var(--ok)" stroke-width="1"',6);
-b+=T(611,280,"Итог: 100 % защита глубины канала + ровный декор снаружи","tG ts","middle");
-b+=T(611,294,"контроль суммарного DFT важен для теплоотдачи (EN 442)","tD ts","middle");
-return S(820,326,b);},
-
+17:()=>ILL.cutFrame(17),
 };
 
 const CHAIN_STD=["Чертёж и требования к покрытию","Технологическая карта линии","Паспорт порошка","Руководство установки и печи","Фактические параметры процесса","Результаты контроля покрытия","SPC и лабораторные испытания"];
@@ -1972,7 +1947,7 @@ const PARTS=[
         blocks: [
           FIG(
             2,
-            "Лазерная кромка стали в разрезе: твёрдая оксидная окалина на верхней и торцевой поверхностях, плёнка оттянута от острого угла (pull-back), у кромки трещина и отслоение, от неё под плёнкой идёт коррозия. Лечение — снять окалину травлением или зачисткой и скруглить кромку (стартовый ориентир R0,3–1,0 мм): плёнка по радиусу ложится равномерной толщины."
+            "Один масштаб и одинаковая толщина покрытия на плоскости. Показаны возможные профили после отверждения. Радиус и подготовку поверхности задают отдельно."
           ),
           TB(
             ["Подложка", "Особенности перед окраской", "Главные риски"],
@@ -2091,9 +2066,9 @@ const PARTS=[
                 "поликонденсация (этерификация) с выделением водяного пара H₂O (~3–5 % массы сшивателя)"
               ],
               [
-                "Потолок толщины 1 слоя без пинхолов",
-                "до 200–250 мкм (8–10 mil)",
-                "ориентир 90–100 мкм (3,5–4,0 mil); выше 100–120 мкм пар запирается в плёнке → пинхолы"
+                "Толщина одного слоя и риск пинхолов",
+                "По TDS конкретного порошка. Выход газа из подложки возможен и при TGIC",
+                "По TDS конкретного порошка. Проверьте утолщения, где вода реакции может задерживаться при гелеобразовании"
               ],
               [
                 "Нормативный статус (EU REACH)",
@@ -2778,7 +2753,7 @@ const PARTS=[
         blocks: [
           FIG(
             9,
-            "Цепь заземления детали: деталь → крюк (контакт на острие) → рама подвески → токосъёмник на шине конвейера → шина заземления. Контрольное сопротивление «деталь–конвейер» — ориентир ≤1 МОм, замеряют до окраски омметром по карте точек. Зола и окалина на острие крюка после печей отжига — изолятор в этой цепи в месте контакта с деталью."
+            "Пример цепи подвески. Концы выделенного участка отмечены кружками, продолжение к земле показано тонкой линией. Увеличение развёрнуто вдоль нормали к контакту."
           ),
           TB(
             ["Звено цепи", "Что проверить", "Симптом разрыва"],
@@ -2929,7 +2904,7 @@ const PARTS=[
           SUB("Физика пинхолов HAA, низкотемпературное (LTC) и УФ-отверждение"),
           FIG(
             11,
-            "Сравнение сшивки полиэфиров в разрезе плёнки: слева TGIC (полиприсоединение без выделения газа, безопасен до 200–250 мкм, но ограничен REACH в ЕС); справа Primid / HAA (конденсация выделяет пар H₂O: при 70–80 мкм пар успевает выйти, а при наплывах >100–120 мкм верхний гель запирает пар и рождает микропоры-пинхолы даже на идеально чистом металле)."
+            "Механизмы показаны условно, без молекулярного масштаба. Допустимая толщина и режим относятся к конкретной рецептуре и техническому описанию (TDS)."
           ),
           TB(
             ["Режим отверждения", "Температура металла / время", "Где применяется и главное ограничение"],
@@ -3148,7 +3123,7 @@ const PARTS=[
         blocks: [
           FIG(
             14,
-            "Три типовых механизма дефектов плёнки в разрезе: газовая пора — канал от поры подложки сквозь плёнку с пузырём на выходе; кратер — чаша в поверхности плёнки с каплей загрязнения на дне; апельсиновая корка — волнистая верхняя поверхность плёнки при плоской границе с подложкой (толщина гуляет по волне). Снаружи они похожи, лечатся на разных переделах."
+            "Схемы без масштаба, не микрофотографии. Вид сверху задаёт линию шлифа. Признак на одном сечении не устанавливает причину дефекта."
           ),
           WID("defects", "Каталог дефектов: признак — причина — проверка — действие"),
           CAL(
@@ -3710,7 +3685,7 @@ const PARTS=[
               [
                 "1 · Грунтование (DIN 55900-1)",
                 "электрофорезное грунтование окунанием — катафорез (KTL) или анафорез; каскад ультрафильтрации UF1–UF3; DI-промывка; сушка/полимеризация грунта",
-                "15–25 мкм равномерно по всей глубине каналов; для анафореза типично ~150 °C; коэффициент использования краски >99 %"
+                "По документации грунта и карте линии. Вход, середину и корень канала контролируют отдельно"
               ],
               [
                 "2 · Финишный порошок (DIN 55900-2)",
@@ -3723,7 +3698,7 @@ const PARTS=[
             "Маршрут двухстадийной окраски радиатора",
             [
               "Подготовка поверхности и опрессовка с заглушками — по модулю 20c.",
-              "Катафорез/анафорез окунанием: грунт ложится по всей геометрии, включая глубокие каналы.",
+              "Нанести грунт электроосаждением. Проверить толщину и сплошность в глубине канала.",
               "Каскад ультрафильтрации и DI-промывка; сушка и полимеризация грунта (для анафореза — ориентир ~150 °C).",
               "Контроль толщины грунта в глубине канала — до порошковой стадии.",
               "Финишный порошок 60–80 мкм и отверждение ~180 °C по металлу с термографом на тонкой и массивной зонах."
@@ -3731,7 +3706,7 @@ const PARTS=[
           ),
           FIG(
             17,
-            "Межрёберный канал в разрезе: слева одиночный порошок концентрируется на острых кромках входа («картинная рама»), глубина канала голая; справа двухстадийная система DIN 55900 — грунтовочный слой KTL/анафореза по всей глубине канала плюс финишный порошок снаружи."
+            "Условные толщины. 1 — вход, 2 — середина, 3 — корень. Покрытие в глубине требует проверки на изделии. Вывод о стойкости или соответствии DIN 55900 требует протокола испытаний."
           ),
           CAL(
             "warn",
@@ -4061,9 +4036,9 @@ const PARTS=[
                 "ниже Tg плёнки; защита от отпечатков и слипания (blocking)"
               ],
               [
-                "Потолок DFT 1 слоя Primid (HAA)",
-                "≤ 90–100 мкм (TGIC — до 200–250 мкм)",
-                "выше 100–120 мкм пар H₂O запирается при сшивке HAA → пинхолы"
+                "DFT одного слоя Primid (HAA)",
+                "Диапазон по TDS выбранной рецептуры",
+                "в утолщённых участках возможен захват воды реакции и образование пинхолов"
               ],
               [
                 "Энергоёмкость печи и EN 1539",
@@ -4458,7 +4433,7 @@ m20c:{g:["Различать маршруты окраски стальных, �
 ["Биметаллический радиатор вышел из печи: рёбра пожелтели, сердечник недогрет. Причина?","Разрыв прогрева: тонкие алюминиевые рёбра доходят до режима за ~2,6 мин, массивный стальной коллектор — за ~11,9 мин (виджет radiator). Режим настраивают по массивной зоне с термографом, тонкие зоны не перегревают."],
 ["После опрессовки на радиаторах пузыри и ржавые подтёки в печи. Что пропущено?","Слив и сушка после гидроиспытаний и защита резьб/полостей от химии: остатки воды и ингибиторов выходят в печи пузырями и ржавчиной."] ]},
 m20d:{g:["Объяснять двухстадийную систему DIN 55900 и роль грунта в глубине каналов","Защищать белые порошки от пожелтения режимом и типом печи"],q:[
-["Что даёт стадия KTL/анафореза там, куда порошок не долетает?","Окунание кладёт равномерный грунт 15–25 мкм по всей глубине межрёберных каналов при коэффициенте использования >99 %; порошок даёт финиш 60–80 мкм снаружи."],
+["Что даёт стадия KTL/анафореза там, куда порошок не долетает?","Электроосаждение может покрыть стенки в глубине канала. Степень покрытия проверяют по сечению, стойкость системы — по протоколу испытаний."],
 ["Белый радиатор RAL 9016 желтеет именно на тонких рёбрах. Первые проверки?","Термограмма тонкой против массивной зоны (перегрев тонких на 10–20 °C уже даёт Δb* 2–5), тип печи — прямой нагрев с NOx, партия порошка."],
 ["Откуда «картинная рама» на торцах рёбер и чем её лечить?","Поле концентрируется на острых торцах при экранировании глубины (клетка Фарадея). Лечение: ниже кВ, мягкое облако HDLV, угол пистолета вглубь канала, сначала глубина — затем фасад."] ]},
 m20e:{g:["Выстроить режим полуотверждения (partial cure) для двухслойной системы «грунт + финиш»","Решить, когда бракованную деталь можно перекрасить после шлифовки, а когда обязательна полная смывка"],q:[
@@ -4554,7 +4529,7 @@ const GLOSSARY=[
 ["Impact fusion","Сплавление частиц порошка о стенки шланга и сопла при высокой скорости потока в системе Venturi."],
 ["Machu-тест","Ускоренный коррозионный скрининг погружением; корреляция с соляным туманом — ориентировочная оценка."],
 ["Racking","Размещение деталей на подвесках конвейера с обеспечением заземления и доступа пистолета."],
-["Катафорез (KTL)","Электрофорезное грунтование окунанием с осаждением катионного грунта; равномерный слой в глубине каналов при двухстадийной окраске."],
+["Катафорез (KTL)","Электрофорезное грунтование окунанием с осаждением катионного грунта; покрытие в глубине каналов проверяют отдельно."],
 ["Анафорез","Электрофорезное грунтование с осаждением анионного грунта (альтернатива катафорезу в двухстадийной системе)."],
 ["«Картинная рама» (Picture framing)","Наплывы-перемычки на торцах рёбер радиатора при непрокрашенной глубине канала: поле концентрируется на кромках."],
 ["NOx- и термопожелтение","Желтизна белых порошков от перегрева, деградации отбеливателей и продуктов сгорания газа (NOx) в печах прямого нагрева."],
@@ -4571,8 +4546,8 @@ const GLOSSARY=[
 ["Слипание (Blocking)","Отпечатки упаковки и слипание окрашенных деталей при ранней разгрузке выше Tg (>45–50 °C) или при недоотверждении плёнки."],
 ["НКПР / MEC (пылевая взрывоопасность)","Нижний концентрационный предел взрываемости облака порошка (20–60 г/м³); в кабине и каналах концентрацию держат строго < 50 % MEC (< 10 г/м³)."],
 ["Реципрокатор","Автоматический манипулятор возвратно-поступательного хода пистолетов; требует синхронизации скорости хода со скоростью конвейера против «зебры» DFT."],
-["TGIC","Триглицидилизоцианурат — сшиватель полиэфиров (полиприсоединение без выделения газа, до 200–250 мкм), ограниченный в ЕС по REACH (мутаген кат. 1B)."],
-["Primid (HAA)","β-гидроксиалкиламид — основной TGIC-free сшиватель полиэфиров (REACH-совместим); выделяет водяной пар при сшивке, потолок одного слоя — 90–100 мкм."],
+["TGIC","Триглицидилизоцианурат — сшиватель полиэфиров (реакция присоединения без выделения воды), ограниченный в ЕС по REACH (мутаген кат. 1B)."],
+["Primid (HAA)","β-гидроксиалкиламид — основной TGIC-free сшиватель полиэфиров (REACH-совместим); выделяет водяной пар при сшивке, толщину слоя уточняют по TDS."],
 ["SDP (суперпрочный полиэфир)","Super Durable Polyester — архитектурные порошки класса 2 (QUALICOAT Class 2 / AAMA 2604), 5 лет во Флориде, PFAS-free."],
 ["FEVE","Фторэтиленвиниловый эфир — порошковый фторполимер ультрастойкого класса 3 (QUALICOAT Class 3 / AAMA 2605, 10 лет во Флориде)."],
 ["PFAS-free","Покрытия без пер- и полифторалкильных соединений (стандартные и SDP полиэфиры, эпоксиды и гибриды изначально не содержат PFAS)."],

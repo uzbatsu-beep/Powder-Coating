@@ -295,6 +295,18 @@ t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Ка
     outlines(views[0])[0]===outlines(ill.cavityPair(calc(60),"field"))[0],"PC07 · единая геометрия в двух режимах");
   const pair=views.join("");
   check(!/мкм|NaN|Infinity|undefined/.test(pair) && new Set(ids(pair)).size===ids(pair).length,"PC07 · без фиктивной толщины, все ID уникальны");
+// ILL-06. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[2, ["Четыре кромки"]], [9, ["Чистый контакт", "Загрязнение"]], [11, ["TGIC", "HAA · выход", "HAA · захват"]], [14, ["Пинхол", "Кратер", "Шагрень"]], [17, ["Порошок и грунт"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-06 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-06 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-06 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-06 · ${n} · геометрия и пояснения`);
+    });
+  }
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
