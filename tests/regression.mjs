@@ -275,6 +275,26 @@ t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Ка
   const fins = ill.sectionDraw();
   check(["top","bottom"].every(k => fins.split('data-fin="' + k + '"').length === 7) &&
     fins.includes('data-gap="2"') && !/\ssL[\s/>]/.test(fins), "PC16 · 6 + 6 рёбер и выноска в зазор");
+
+  // ILL-05.3. Границы индикатора M8, парные разрезы и ошибочная геометрия.
+  const calc=(frD,frW=40,frR=5)=>ill.cavityModel({frD,frW,frR});
+  for(const [depth,level] of [[20,0],[31.999,0],[32,1],[59.999,1],[60,2],[99.999,2],[100,3],[120,3]]){
+    const m=calc(depth),ref=ill.cavityReference(m);
+    check(m.ok && m.level===level && Math.abs(m.k-depth/40)<1e-10,"PC07 · глубина "+depth+" мм");
+    check(ref.frD===20 && ref.frW===m.frW && ref.frR===m.frR && ref.k===.5,"PC07 · неизменная база при D = "+depth);
+  }
+  check(!calc(55,40,2).sharp && calc(60,40,2).sharp && !calc(60,40,3).sharp, "PC07 · острый угол с 1,5 при R < 3");
+  check(calc(5,10,5).ok && calc(600,10,0).broken && !calc(128).broken && calc(129).broken,"PC07 · границы геометрии и разрыв");
+  for(const v of [["",40,5],[0,40,5],[601,40,5],[120,0,5],[120,40,""],[120,40,-1],[120,40,21],[5,40,6],[120,40,NaN]]){
+    const sample=calc(...v);
+    check(!sample.ok && !ill.cavityPair(sample,"coat") && !("k" in sample),"PC07 · недопустимые размеры "+v.join("/"));
+  }
+  const views=["field","coat"].map(mode=>ill.cavityPair(calc(120),mode));
+  const outlines=s=>[...s.matchAll(/<path d="([^"]+)" [^>]*data-section=/g)].map(t=>t[1]);
+  check(outlines(views[0]).length===2 && outlines(views[0]).join()===outlines(views[1]).join() &&
+    outlines(views[0])[0]===outlines(ill.cavityPair(calc(60),"field"))[0],"PC07 · единая геометрия в двух режимах");
+  const pair=views.join("");
+  check(!/мкм|NaN|Infinity|undefined/.test(pair) && new Set(ids(pair)).size===ids(pair).length,"PC07 · без фиктивной толщины, все ID уникальны");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
