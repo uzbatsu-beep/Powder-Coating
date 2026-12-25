@@ -472,6 +472,71 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
  body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 }
+/* ILL-05.3 · Поля и рисунок используют один расчёт. */
+.iFrame.iNew.iCalc .iArt{min-width:0}
+.iCalc .w-body{padding:0}
+.iCalc .iLive{gap:9px}
+.iCalc .iFields,.iCalc .iNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:7px;min-width:0}
+.iCalc .iFields>div,.iCalc .iNumbers>div{min-width:0;background:var(--s2);border-radius:8px;padding:8px 11px}
+.iCalc .iFields label,.iCalc .iFields small,.iCalc .iNumbers span{display:block;color:var(--body);font:500 .9rem/1.35 var(--txt)}
+.iCalc .iFields small{margin-top:5px;color:var(--dim)}
+.iCalc .iFields label{font-weight:700}
+.iCalc input[type=number]{display:block;background:var(--s1);border:1px solid var(--edge);border-radius:6px;color:var(--ink);font:700 1.07rem/1.3 var(--txt);min-height:44px;width:100%;min-width:0;padding:7px 10px;margin-top:5px}
+.iCalc input[aria-invalid=true]{border:2px solid var(--bad)}
+.iCalc input:focus{outline:2px solid var(--info);outline-offset:1px}
+.iCalc .iPresets{display:flex;flex-wrap:wrap;margin:-2px}
+.iCalc .iPresets button{margin:2px;flex:1 1 auto;padding:6px 10px;overflow-wrap:anywhere;white-space:normal}
+.iCalc button[data-restore]{color:var(--accent);border-color:var(--accent)}
+.iCalc button:disabled{color:var(--dim);border-color:var(--line);cursor:default}
+.iCalc .iNumbers>div{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;background:var(--wash);padding:8px 12px}
+.iCalc .iNumbers b+span{padding-left:6px}
+.iCalc .iNumbers b{font:700 1.16rem/1.35 var(--txt);color:var(--accent);margin-left:auto}
+.iCalc .iProblem{padding:10px 12px;border:2px solid var(--bad);border-radius:6px;font-weight:600;color:var(--ink)}
+.iCalc [hidden],.iCalc .no-result .iView,.iCalc .no-result .iLegend,.iCalc .no-result .iSummary{display:none!important}
+.iCalc .iLegend{margin:0;color:var(--body);padding:4px}
+.iCalc .iSummary{font-size:.94rem;line-height:1.45;padding:10px 13px}
+.iCalc .iSummary p{margin:4px 0 0}
+.iCalc .seg{margin:-3px}
+.iCalc .seg button{flex:1 1 auto}
+.iCalc details p{padding:4px 0 10px}
+.iCalc .tableFrame{overflow:auto}
+.iCalc table{min-width:0}
+.iCalc th,.iCalc td{font-size:.9rem;letter-spacing:normal;text-transform:none}
+@media (max-width:740px){
+ .iCalc .iFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .iCalc .iFields>div{padding:7px}
+ .iCalc .iNumbers{grid-template-columns:1fr}
+ .iCalc .iNumbers>div{padding:5px 9px}
+ .iCalc .iNumbers b{font-size:1.06rem}
+}
+@media print{
+ .skip-link{display:none!important}
+ .iCalc .iPrint .iLegend{font-size:9.5pt;margin:0}
+ .iCalc .iPrint .tableFrame table{min-width:0}
+ .iCalc .iPrint p{line-height:1.35}
+}
+.iFrame.iNew.iCalc .iArt,.iCalc .iPrintPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.iCalc .iPane{border:1px solid var(--line);border-radius:8px;min-width:0}
+@media (max-width:740px){
+ .iCalc .iFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .iCalc .iFields label{min-height:2.7em}
+ .iCalc .iFields input[type=number]{padding:6px}
+}
+@media (max-width:610px){
+ .iFrame.iNew.iCalc .iArt{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+ .iCalc .iPrint svg.ill{max-height:58mm}
+ .iCalc .iPrintPair{break-inside:avoid}
+}
+@media (max-width:415px){
+ .iCalc .iFields{grid-template-columns:1fr;gap:4px}
+ .iCalc .iFields>div{display:grid;grid-template-columns:1fr 40%;align-items:center;padding:5px 8px}
+ .iCalc .iFields input[type=number]{grid-column:2;grid-row:1/3;margin:0}
+ .iCalc .iFields label{min-height:0}
+ .iCalc .iFields small{margin:0}
+ .iCalc .iPresets button{flex:1 1 43%;padding:5px}
+}
 </style>
 </head>
 <body data-part="1">
@@ -571,8 +636,8 @@ function makeDefs(prefix){
  for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
  return '<defs>'+s+'</defs>'
 }
-function svg(w,h,title,fn,showGrid=false){
- const id='PC15-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+function svg(w,h,title,fn,showGrid=false,prefix='PC15'){
+ const id=prefix+'-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
  return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
 }
 function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
@@ -681,10 +746,242 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'PC'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=15;
-const captions={"15": "Толщина покрытия и решётчатый надрез", "13": "Время в двух зонах гибридной печи", "16": "Межрёберный канал и пять зон контроля"};
+const captions={"7": "Поле и осаждение в полости", "15": "Толщина покрытия и решётчатый надрез", "13": "Время в двух зонах гибридной печи", "16": "Межрёберный канал и пять зон контроля"};
 const basis="M16 · контроль покрытия, пример ISO 2409. На исходной сетке семь вертикальных и шесть горизонтальных линий. Подпись задаёт по шесть в обоих направлениях. В образце шаг и число резов общие для двух осей.";
 const note="Почему шесть резов в каждом направлении дают ровно 25 ячеек?";
 const stage=()=>pcDraw(st.PC15);
+
+function validateCalc(data){
+ const result={ok:true};
+ for(const [id,title,unit,min,max,base,step] of calcInputs){
+  const raw=data[id],value=typeof raw==='number'?raw:
+    typeof raw==='string'&&raw.trim()!==''?Number(raw):NaN;
+  if(!Number.isFinite(value)||value<min||value>max||(step&&(value-min)%step!==0)){
+   const suffix=step?' с шагом '+step:'';
+   return {ok:false,id,error:title+' · введите число от '+min+' до '+max+' '+unit+suffix+'.'};
+  }
+  result[id]=value;
+ }
+ return result;
+}
+function calcFields(){
+ return '<div class="iFields">'+calcInputs.map(([id,title,unit,min,max,base,step])=>
+  `<div><label for="${id}">${title}, ${unit}</label>
+  <input id="${id}" type="number" min="${min}" max="${max}" step="${step||'any'}" value="${base}" required>
+  ${step?`<input type="range" min="${min}" max="${max}" step="${step}" value="${base}" data-link="${id}" aria-label="${title}, ${unit}">`:`<small>${min}–${max} ${unit}</small>`}</div>`).join('')+'</div>';
+}
+function readCalc(root){
+ return Object.fromEntries(calcInputs.map(([id])=>[id,root.querySelector('#'+id).value]));
+}
+function problemText(m){return 'Расчёт снят. '+m.error}
+function showProblem(root,m,errId){
+ const error=root.querySelector('#'+errId);
+ error.hidden=m.ok;
+ error.textContent=m.ok?'':problemText(m);
+ root.classList.toggle('no-result',!m.ok);
+ for(const [id] of calcInputs){
+  const field=root.querySelector('#'+id);
+  if(id===m.id){
+   field.setAttribute('aria-invalid','true');
+   field.setAttribute('aria-describedby',errId);
+  }else{
+   field.removeAttribute('aria-invalid');
+   field.removeAttribute('aria-describedby');
+  }
+ }
+}
+function connectCalc(root,state,model,draw){
+ const field=id=>root.querySelector('#'+id);
+ const options=root.querySelectorAll('[data-choice]');
+ function update(){
+  const raw=readCalc(root),m=model(raw);
+  for(const [id,,,,,,step] of calcInputs){
+   // Отсутствие значения сохраняем явно, чтобы после перехода не возник старый результат.
+   state[id]=raw[id]===''?'':Number(raw[id]);
+   if(step){
+    const range=root.querySelector('[data-link="'+id+'"]');
+    range.hidden=!field(id).validity.valid;
+    if(!range.hidden)range.value=raw[id];
+   }
+  }
+  draw(m);
+ }
+ function assign(values){
+  for(const [id] of calcInputs)if(id in values)field(id).value=values[id]??'';
+  update();
+ }
+ root.addEventListener('input',ev=>{
+  const id=ev.target.dataset.link;
+  if(id)field(id).value=ev.target.value;
+  update();
+ });
+ root.addEventListener('click',ev=>{
+  const button=ev.target.closest('button');
+  if(!button)return;
+  if(button.hasAttribute('data-restore')){
+   for(const b of options)b.setAttribute('aria-pressed',String(b===options[0]));
+   for(const input of root.querySelectorAll('input[type=checkbox]'))input.checked=false;
+   assign(Object.fromEntries(calcInputs.map(([id,,,,,base])=>[id,base])));
+  }else if(button.dataset.choice){
+   for(const b of options)b.setAttribute('aria-pressed',String(b===button));
+   update();
+  }
+ });
+ assign(state);
+ return assign;
+}
+function metric(id,name,unit){
+ return `<div><span>${name}</span><b id="${id}">—</b>${unit?`<span>${unit}</span>`:''}</div>`;
+}
+
+/* ILL-05.3 · M8. Границы геометрического индикатора из faraday. */
+const calcInputs=[
+ ['frD','Глубина D','мм',5,600,120],
+ ['frW','Раскрытие W','мм',10,600,40],
+ ['frR','Радиус R','мм',0,50,5]
+];
+const riskLevels=['Низкий','Средний','Высокий','Очень высокий'];
+const riskNotes=['Открытая полость. Сравните дно с кромками.','Проверьте осаждение на дне.','Проверьте доступ к дну и углам.','Осаждение на дне может быть слабым даже при хорошо покрытых кромках.'];
+const riskColors=['accent','info','warn','bad'];
+const cavityModes=[['field','Электрическое поле'],['coat','Осаждение порошка']];
+function cavityModel(values){
+ const v=validateCalc(values);
+ if(!v.ok)return v;
+ const {frD:D,frW:W,frR:R}=v;
+ const maxRadius=Math.min(W/2,D);
+ if(R>maxRadius)return {ok:false,id:'frR',error:'Радиус не помещается в разрезе. R не должен превышать ни глубину, ни половину раскрытия.'};
+ // Для десятичных размеров убираем только погрешность деления у порогов.
+ const k=Number((D/W).toPrecision(14)),level=k<.8?0:k<1.5?1:k<2.5?2:3;
+ return {...v,k,level,sharp:R<3&&k>=1.5,broken:k>3.2};
+}
+const cavityBase=cavityModel({frD:120,frW:40,frR:5});
+function cavityReference(m){
+ return cavityModel({frD:m.frW/2,frW:m.frW,frR:m.frR});
+}
+function ratioText(k){
+ // У границы дополнительная цифра не даёт принять число ниже порога за сам порог.
+ const v=Number(k.toFixed(2));
+ if([.8,1.5,2.5].includes(v)&&k!==v)return (k<v?'< ':'> ')+fmt(v);
+ return k.toFixed(2).replace('.',',');
+}
+function cavityCut(m,mode,ref){
+ const {frD:D,frW:W,frR:R,k,level,sharp,broken}=m;
+ const end=232,top=86,bottom=152,mid=119,scale=66/W;
+ const depth=Math.min(3.2,k)*66,x=end-depth,r=R*scale;
+ const title=ref?'А · Для сравнения':'Б · Ваша полость';
+ const view=mode==='field'?'Линии поля':'Осаждение';
+ const desc=title+'. '+view+'. D = '+fmt(D,4)+' мм, W = '+fmt(W,4)+' мм, R = '+fmt(R,4)+' мм. '+riskLevels[level]+' риск.'+(broken?' Разрыв по глубине.':'');
+ return svg(324,242,desc,p=>{
+  // В обеих проекциях одинаковы устье, радиус и масштаб. Узкий разрыв только при D/W > 3,2.
+  const bend=(u,v)=>r?`A${r} ${r} 0 0 1 ${u} ${v}`:`L${u} ${v}`;
+  const inner=`M${end} ${bottom}H${x+r}${bend(x,bottom-r)}V${top+r}${bend(x+r,top)}H${end}`;
+  const metal=inner+`V71H${x-13}V167H${end}Z`;
+  let s=txt(162,23,title,'ink',21,1)
+    +txt(162,50,'D = '+fmt(D,4)+' мм','body',20,1)
+    +line(x,62,end,62,'edge',1.8)+line(end,56,end,69,'edge')+line(x,56,x,69,'edge');
+  s+=path(metal,'edge',2,'s2')+path(metal,'edge',1.6,p('steel'),'data-section="'+(ref?'A':'B')+'"')
+    +line(end,71,end,86,'ink',3)+line(end,152,end,167,'ink',3);
+  if(mode==='field'){
+   // Условные линии без стрелок. Полярность источника в модель не входит.
+   s+=poly([[277,110],[292,105],[292,133],[277,128]],p('tube'),'ink',2)
+      +rect(270,113,8,12,'ink','edge',1.5,2);
+   for(const sign of [-1,1]){
+    for(const delta of [36,44]){
+     s+=path(`M270 ${mid+sign*5} Q253 ${mid+sign*delta} ${end} ${mid+sign*delta}`,'info',2.4);
+    }
+    const a=mid+sign*33;
+    if(depth-r>6){
+     const u=end-Math.min(24,(depth-r)*.48);
+     s+=path(`M270 ${mid+sign*3} Q${u} ${mid+sign*6} ${u} ${a}`,'info',2.2);
+    }
+    if(level<2&&depth>15){
+     const reach=Math.min(16,(33-r)*.65);
+     if(reach>3)s+=path(`M270 ${mid} C242 ${mid} ${x+20} ${mid+sign*reach} ${x} ${mid+sign*reach}`,'info',2);
+    }
+   }
+   if(level<2)s+=line(x,mid,270,mid,'info',2.2,level?'6 4':'');
+   else s+=line(Math.max(x+3,end-(level===3?55:82)),mid,270,mid,'info',2.2,'6 5');
+  }else{
+   // Символы обозначают присутствие порошка, а не толщину или число частиц.
+   s+=path(inner,'accent',level<2?3:2,'none',level>=2?'stroke-dasharray="3 7"':'')
+     +line(end,71,end,86,'warn',6)+line(end,152,end,167,'warn',6);
+   for(const sign of [-1,1]){
+    const count=Math.floor(Math.min(depth-r,95)/10);
+    s+=series(count,j=>dot(end-6-j*10,mid+sign*27,j<3?2.8:1.9,'accent'));
+    s+=series(3,j=>dot(end+8,mid+sign*(34+j*6),2.3,'warn'));
+   }
+   const marks=Math.min([7,5,3,1][level],1+2*Math.floor((33-r)/7));
+   if(depth>8)s+=series(marks,j=>dot(x+6,mid+(j-(marks-1)/2)*7,2.3,'accent'));
+   if(sharp)s+=dot(x+3,top+3,8,'none','bad',2)+dot(x+3,bottom-3,8,'none','bad',2);
+  }
+  if(broken){
+   s+=series(2,j=>group('translate(115 '+(j?151:70)+')',poly([[0,-2],[13,-2],[4,19],[-9,19]],'s1','none')
+     +path('M0 -2L-9 19M13 -2L4 19','ink',2)));
+  }
+  s+=line(307,top,307,104,'edge',2)+line(307,134,307,bottom,'edge',2)
+    +line(299,top,315,top,'edge',2)+line(299,bottom,315,bottom,'edge',2)
+    +txt(307,126,'W','ink',20,1)
+    +txt(162,195,'D/W '+ratioText(k),'ink',21,1)
+    +txt(162,225,broken?'Разрыв по глубине':riskLevels[level]+' риск',broken?'body':riskColors[level],20,1);
+  return s;
+ },false,code(7));
+}
+function cavityPair(m,mode){
+ if(!m.ok)return '';
+ return [cavityReference(m),m].map((v,i)=>'<div class="iPane">'+cavityCut(v,mode,i===0)+'</div>').join('');
+}
+function cavityLegend(mode,m){
+ return mode==='field'?
+  key('Линии поля',path('M1 17Q6 4 25 4','info',2.5))+key('Ослабление в глубине',line(1,10,25,10,'info',2.5,'5 4')):
+  key('Осаждение',series(3,j=>dot(5+j*8,10,2.8,'accent')))+key('Скопление на кромках',line(4,10,22,10,'warn',5))
+    +(m.sharp?key('Острый угол',dot(13,10,7,'none','bad',2)):'');
+}
+function cavityVerdict(m,mode){
+ let text=mode==='field'?(m.level<2?'Линии поля доходят до дна.':'У входа линии поля сгущаются, в глубине поле слабее.'):
+   (m.level<2?'Точки показывают осаждение на стенках и дне.':'На кромках порошок накапливается легче, чем на дне.');
+ if(m.sharp)text+=' При R < 3 мм дополнительно отмечен острый угол.';
+ if(m.broken)text+=' В разрезе Б средняя часть глубины опущена. Расчёт использует полную глубину.';
+ return say('Б · '+riskLevels[m.level]+' риск',text+' '+riskNotes[m.level]);
+}
+function cavityTable(m){
+ const rows=[cavityReference(m),m].map((v,i)=>[i?'Б':'А',fmt(v.frD,4),fmt(v.frW,4),fmt(v.frR,4),ratioText(v.k),riskLevels[v.level]+(v.sharp?' · острый угол':'')]);
+ return table('Сравнение геометрии',['Разрез','D, мм','W, мм','R, мм','D/W','Риск'],rows);
+}
+const cavitySource='Модуль 8, учебный индикатор по геометрии. При D/W &lt; 0,8 риск низкий. При достижении 0,8 риск становится средним, при 1,5 — высоким, при 2,5 — очень высоким. Начиная с 1,5 при R < 3 мм добавляется признак острого угла. Радиус не меняет класс. Модель не рассчитывает напряжённость поля, движение частиц или толщину покрытия. Результат проверяют измерением на дне, стенках и у входа.';
+function cavityBody(inside){
+ return `<p class="iQuestion">Что изменится на дне, если углубить полость при том же раскрытии? В разрезе А глубина равна половине W. Меняйте глубину Б и сравнивайте оба разреза.</p>
+ <div class="iLive">
+ ${calcFields()}
+ <div class="iPresets" role="group" aria-label="Изменить только глубину Б">${[.5,.8,1.5,2.5,3].map(k=>`<button type="button" data-ratio="${k}">D/W ${fmt(k)}</button>`).join('')}<button type="button" data-restore>Сбросить</button></div>
+ <div class="iProblem" id="frError" role="alert" hidden></div>
+ <div class="iNumbers">${metric('frK','D/W в разрезе Б','')+metric('frB','Риск для Б','')}</div>
+ ${seg('view',cavityModes,'field','Что показать в разрезах')}
+ ${inside}
+ <div class="iLegend"></div>
+ <div class="iSummary" role="status" aria-atomic="true"></div>
+ </div><details><summary>Пороги риска и данные разрезов</summary><p>${cavitySource}</p><div class="iValues"></div></details><div class="iPrint"></div>`;
+}
+function drawCavity(root,m,mode){
+ const el=s=>root.querySelector(s);
+ showProblem(root,m,'frError');
+ const w=el('#frW').valueAsNumber;
+ for(const b of root.querySelectorAll('[data-ratio]')){
+  const d=+b.dataset.ratio*w;
+  b.disabled=!(w>=10&&w<=600&&d>=5&&d<=600);
+  b.setAttribute('aria-pressed',String(m.ok&&Math.abs(m.k-Number(b.dataset.ratio))<1e-10));
+ }
+ el('#frK').textContent=m.ok?ratioText(m.k):'—';
+ el('#frB').textContent=m.ok?riskLevels[m.level]+(m.sharp?' · острый угол':''):'—';
+ el('.iArt').innerHTML=cavityPair(m,mode);
+ el('.iLegend').innerHTML=m.ok?cavityLegend(mode,m):'';
+ el('.iSummary').innerHTML=m.ok?cavityVerdict(m,mode):'';
+ el('.iValues').innerHTML=m.ok?cavityTable(m):'';
+}
+function printCalc(frame){
+ const m=cavityModel(readCalc(frame));
+ if(!m.ok)return problemText(m);
+ return cavityModes.map(([mode,label])=>`<b>${label}</b><div class="iPrintPair">${cavityPair(m,mode)}</div><div class="iLegend">${cavityLegend(mode,m)}</div>`).join('')+cavityTable(m)+cavityVerdict(m,'coat')+'<p>'+cavitySource+'</p>';
+}
 
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
@@ -699,6 +996,9 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ // Расчёт и иллюстрация имеют один набор полей. WID остаётся в указателе поиска.
+ if(n===7)return '<div class="blk figwrap iFrame iNew iCalc" data-fig="'+n+'" data-ill="'+k+'" data-widget="faraday" role="group" aria-label="'+title+'">'+
+   head+'<div class="w-body">'+cavityBody(inside)+'</div><div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
    head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
@@ -771,6 +1071,10 @@ function configure(){
  });
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCalc')){
+   frame.querySelector('.iPrint').innerHTML=printCalc(frame);
+   frame.classList.add('has-print');
+ }
  
  for(const target of document.querySelectorAll('[data-ill="PC15"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
 }
@@ -816,7 +1120,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,ovenChart,sectionDraw,cycleMinutes};
+return {connectCalc,cavityModel,cavityBase,cavityPair,cavityReference,drawCavity,block,mount,stage,ovenChart,sectionDraw,cycleMinutes};
 })();
 
 const FIGS={
@@ -1166,48 +1470,7 @@ b+=T(28,334,"на вторичном слое и в углах снижают н
 b+=RC(416,298,388,48,"fS2","sL",8)+T(428,316,"Трибо (без HV-каскада):","tC ts")+T(560,316,"заряд трением о PTFE, почти нет e⁻","tD ts");
 b+=T(428,334,"слабее эффект Фарадея, лучше пробивает глубокие полости и рёбра","tD ts");
 return S(820,358,b);},
-7:()=>{let b=T(410,22,"Эффект Фарадея в полости: экранирование поля и способы пробивки","tI tb","middle");
-// U-shaped cavity cross-section
-b+=RC(86,62,18,176,"fS","sL",0)+RC(86,62,340,18,"fS","sL",0)+RC(86,220,340,18,"fS","sL",0);
-// depth zones inside cavity
-b+=RC(104,80,124,140,"fD",'opacity=".09"',0)+RC(228,80,104,140,"fW",'opacity=".06"',0)+RC(332,80,94,140,"fG",'opacity=".06"',0);
-b+=L(228,80,228,220,"ln","3 5",1.2)+L(332,80,332,220,"ln","3 5",1.2);
-// thick build-up on outer lips (picture framing) vs thin inside
-b+=`<path d="M86,54 L434,54 L434,82 L426,82 L426,62 L86,62 Z" fill="var(--acc)" opacity=".85"/>`;
-b+=`<path d="M86,238 L426,238 L426,218 L434,218 L434,246 L86,246 Z" fill="var(--acc)" opacity=".85"/>`;
-// dimension D (depth) & W (width)
-b+=L(104,44,426,44,"ln","",1.3)+`<path d="M104,44 l8,-3.5 v7 z" fill="var(--dim)"/>`+ARR(426,44,"fDim")+T(265,40,"глубина полости D","tD ts","middle");
-b+=L(64,80,64,220,"ln","",1.3)+`<path d="M64,80 l-3.5,8 h7 z" fill="var(--dim)"/>`+ARD(64,220,"fDim")+`<text x="50" y="150" class="tD ts" text-anchor="middle" transform="rotate(-90 50 150)">ширина W</text>`;
-// zone labels
-b+=T(166,196,"дно (D/W > 1,5)","tB ts","middle")+T(166,210,"< 20 мкм / просвет","tB ts","middle");
-b+=T(280,196,"средняя зона","tW ts","middle")+T(280,210,"30–50 мкм","tW ts","middle");
-b+=T(379,196,"у входа","tG ts","middle")+T(379,210,"60–80 мкм","tG ts","middle");
-// field lines bending onto outer lips
-b+=PP("M686,150 C570,76 488,56 438,58","cy",1.8,"5 4");
-b+=PP("M686,150 C584,96 498,74 438,76","cy",1.6,"5 4");
-b+=PP("M686,150 C584,204 498,226 438,224","cy",1.6,"5 4");
-b+=PP("M686,150 C570,224 488,244 438,242","cy",1.8,"5 4");
-// blocked central field line
-b+=PP("M686,150 L416,150","bd",2,"3 4")+T(260,142,"поле экранировано (E ≈ 0)","tB","middle")+T(260,158,"частицы не тянет ко дну","tD ts","middle");
-// air velocity assist arrow
-b+=L(620,130,458,130,"gd","",1.8)+`<path d="M450,130 l9,-4.5 v9 z" fill="var(--ok)"/>`+T(544,122,"поток воздуха заносит порошок","tG ts","middle");
-// lip build-up callout
-b+=T(450,46,"концентрация поля → наплыв на губах","tA ts");
-// gun on right
-b+=`<path d="M778,124 L710,140 L710,160 L778,176 Z" fill="var(--s2)" stroke="var(--line2)" stroke-width="1.3"/>`;
-b+=`<path d="M688,150 L710,138 L710,162 Z" fill="var(--s3)" stroke="var(--line2)" stroke-width="1.2"/>`;
-b+=RC(752,174,16,32,"fS2","sL",3)+T(746,220,"пистолет","tD ts","middle");
-// powder particles
-[[418,118],[404,162],[388,184],[470,110],[510,104],[555,116],[490,168],[545,180],[595,152],[455,146],[220,48],[340,48],[390,252]].forEach(([x,y])=>{b+=CC(x,y,3,"fA");});
-// bottom 3 remedy cards
-const R=[
-{x:16,t:"1 · Снизить кВ и ток",s1:"40–55 кВ · 15–25 мкА:",s2:"ослабляет поле на губах полости"},
-{x:284,t:"2 · Факел и порядок",s1:"плоское сопло, сначала бить",s2:"вглубь, затем — плоскости"},
-{x:552,t:"3 · Трибо или KTL-грунт",s1:"трибо без поля E; для радиаторов",s2:"— KTL-грунт по DIN 55900"}];
-R.forEach(r=>{
-b+=RC(r.x,268,252,58,"fS2","sL",8)+T(r.x+12,287,r.t,"tA ts")+T(r.x+12,304,r.s1,"tD ts")+T(r.x+12,318,r.s2,"tD ts");
-});
-return S(820,340,b);},
+7:()=>ILL.cavityPair(ILL.cavityBase,'field'),
 8:()=>{let b=T(410,22,"Кабина нанесения и замкнутый контур рекуперации порошка","tI tb","middle");
 // booth
 b+=RC(18,48,306,174,"fS2","sL",8)+T(171,66,"1 · Кабина (разрежение 0,6–0,8 м/с в проёмах)","tI ts","middle");
@@ -2390,7 +2653,7 @@ const PARTS=[
         blocks: [
           FIG(
             7,
-            "Эффект Фарадея в разрезе полости: пистолет справа, силовые линии и облако порошка работают на наружных поверхностях (плёнка лежит равномерно), а внутрь проникают лишь у входа — глубоко поле слабое, дно почти без порошка. Риск растёт с отношением глубины полости к её ширине и с уменьшением радиуса углов."
+            "Раскрытие и радиус одинаковы в обоих разрезах. Линии показывают поле условно, точки — ожидаемое распределение порошка. Толщину покрытия определяют измерением."
           ),
           WID("faraday", "Оценка риска эффекта Фарадея"),
           WID("spraysim", "Симулятор распыления: карта DFT по зонам детали"),
@@ -4404,19 +4667,13 @@ else b=["b-good","стартовая зона · подтвердите карт
 $("#gnB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
 $$("input,select",root).forEach(i=>i.addEventListener("input",calc));calc();},
 faraday(root){
-root.innerHTML=`<div class="w-grid">${field("Глубина полости","мм",`type="number" id="frD" step="5" min="5" max="600" value="${av("frD",120)}"`)}${field("Ширина раскрытия полости","мм",`type="number" id="frW" step="5" min="10" max="600" value="${av("frW",40)}"`)}${field("Радиус угла в дне","мм",`type="number" id="frR" step="1" min="0" max="50" value="${av("frR",5)}"`)}</div>
-<div class="w-outs">${out("frK","Отношение глубины к ширине","")}<div class="w-out"><div class="l">Риск эффекта Фарадея</div><div style="margin-top:7px" id="frB">—</div></div></div>
-<div class="w-note">Учебная оценка только по геометрии: поле внутри полости определяется отношением глубины к раскрытию и радиусами. Итоговое решение — замером толщины на дне полости. Меры: трибо-нанесение, доводка с углов, доступ пистолета, конструктивные радиусы.</div>`;
-const calc=()=>{const D=parseFloat($("#frD",root).value),W=parseFloat($("#frW",root).value),R=parseFloat($("#frR",root).value);Object.assign(WS,{frD:D,frW:W,frR:R});
-if(!(D>0&&W>0)){$("#frB",root).innerHTML="—";setOut(root,"frK","—");return;}
-const k=D/W;setOut(root,"frK",fmt(k,2),"");
-let b;if(k<0.8)b=["b-good","низкий · полость открытая"];
-else if(k<1.5)b=["b-info","средний · контролируйте дно замером"];
-else if(k<2.5)b=["b-warn","высокий · нужна доводка и контрольная точка"];
-else b=["b-bad","очень высокий · трибо и/или переделка доступа"];
-if(R<3&&k>=1.5)b[1]+=" + острый угол";
-$("#frB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
-$$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
+ const option=()=>root.querySelector('[data-choice="view"][aria-pressed=true]').dataset.option;
+ const assign=ILL.connectCalc(root,WS,ILL.cavityModel,m=>ILL.drawCavity(root,m,option()));
+ $$("[data-ratio]",root).forEach(btn=>btn.addEventListener("click",()=>{
+  const depth=Number(btn.dataset.ratio)*$("#frW",root).valueAsNumber;
+  assign({frD:Number(depth.toFixed(8))});
+ }));
+},
 spraysim(root){
 root.innerHTML=`<div class="w-grid">
 <div class="field"><label>Способ зарядки</label><select id="spM"><option value="corona" ${sv("spM","corona")==="corona"?"selected":""}>Корона</option><option value="tribo" ${sv("spM","corona")==="tribo"?"selected":""}>Трибо</option></select></div>
@@ -5051,7 +5308,7 @@ case"rules":return`<div class="blk rules"><h3>Практические прав�
 case"steps":return`<div class="blk steps">${b.items.map(s=>`<div class="step"><div class="n">${s.n}</div><h3>${s.h}</h3><div class="s">${s.s}</div><div class="r">${s.r}</div></div>`).join("")}</div>`;
 case"prot":return`<div class="blk"><h3 class="sub" style="margin-top:0">${b.title}</h3><ol class="prot" style="margin-top:12px">${b.items.map(i=>`<li>${i}</li>`).join("")}</ol></div>`;
 case"chain":return`<div class="blk chain">${b.items.map((i,j)=>`<span class="ck">${i}</span>${j<b.items.length-1?'<span class="ar">→</span>':""}`).join("")}</div>`;
-case"w":return`<div class="blk widget" data-widget="${b.id}"><div class="w-head"><h3>${b.title}</h3><span class="w-tag">интерактив</span></div><div class="w-body"></div></div>`;
+case"w":if(b.id==="faraday")return "";return`<div class="blk widget" data-widget="${b.id}"><div class="w-head"><h3>${b.title}</h3><span class="w-tag">интерактив</span></div><div class="w-body"></div></div>`;
 }return"";}
 let CTRL_DONE=new Set();
 try{const rawC=localStorage.getItem("pc-ctrl-v1");if(rawC)CTRL_DONE=new Set(JSON.parse(rawC));}catch(e){}

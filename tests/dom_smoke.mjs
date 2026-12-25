@@ -109,6 +109,35 @@ for (const pid of [2, 3, 4, 1]) {
   t("gun field 3,2", (document.querySelector("#gnE")?.textContent || "").includes("3,2"), document.querySelector("#gnE")?.textContent);
   set("#frD", "120"); set("#frW", "40");
   t("faraday ratio 3,00", (document.querySelector("#frK")?.textContent || "").includes("3,00"), document.querySelector("#frK")?.textContent);
+
+  // ILL-05.3 · M8. Смена режима не меняет ни масштаб, ни размеры.
+  const cavity = document.querySelector('[data-ill="PC07"]');
+  const cut = name => cavity.querySelector('[data-section="' + name + '"]').getAttribute("d");
+  const fixed = cut("A"), initial = cut("B");
+  cavity.querySelector('[data-ratio="1.5"]').click();
+  t("PC07 · меняется только D", cut("A") === fixed && cut("B") !== initial &&
+    document.querySelector("#frD").value === "60" && document.querySelector("#frW").value === "40" && document.querySelector("#frR").value === "5");
+  const current = cut("B");
+  const mode = cavity.querySelector('[data-option="coat"]');
+  mode.focus();
+  mode.click();
+  t("PC07 · проекции совпадают и фокус сохранён", cut("B") === current && document.activeElement === mode &&
+    cavity.querySelector(".iLegend").textContent.includes("Осаждение"));
+  set("#frR","2");
+  t("PC07 · острый угол", document.querySelector("#frB").textContent.includes("острый угол"));
+  set("#frR","22");
+  t("PC07 · радиус больше половины W", !cavity.querySelector(".iArt svg") && document.querySelector("#frK").textContent === "—");
+  set("#frR","5");set("#frW","");
+  t("PC07 · пустое раскрытие", !cavity.querySelector(".iValues table") && document.querySelector("#frW").getAttribute("aria-invalid")==="true");
+  window.dispatchEvent(new window.Event("beforeprint"));
+  t("PC07 · старое значение не печатается", !cavity.querySelector(".iPrint svg") && cavity.querySelector(".iPrint").textContent.includes("снят"));
+  window.dispatchEvent(new window.Event("afterprint"));
+  cavity.querySelector("[data-restore]").click();
+  t("PC07 · сброс", cut("B") === initial && document.querySelector("#frK").textContent === "3,00" && mode.getAttribute("aria-pressed") === "false");
+  window.dispatchEvent(new window.Event("beforeprint"));
+  t("PC07 · оба режима в печати", cavity.querySelectorAll(".iPrint svg.ill").length === 4 && !!cavity.querySelector(".iPrint table"));
+  window.dispatchEvent(new window.Event("afterprint"));
+
   set("#gnF", "500");
   t("gun flow warning", (document.querySelector("#gnB")?.textContent || "").includes("расход велик"), document.querySelector("#gnB")?.textContent);
   t("m9b module present", !!document.querySelector("section#m9b"));
