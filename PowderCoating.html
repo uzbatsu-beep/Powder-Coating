@@ -5412,7 +5412,19 @@ $("#tocBtn").addEventListener("click",()=>document.body.classList.toggle("toc-op
 $("#scrim").addEventListener("click",()=>document.body.classList.remove("toc-open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("toc-open");});
 $("#printBtn").addEventListener("click",()=>window.print());
-window.addEventListener("beforeprint",()=>{window.__printing=true;$$("details.hint").forEach(d=>d.open=true);window.__printing=false;});
+// Событие toggle приходит асинхронно. Временное раскрытие для печати не считается ответом.
+let printHints=null;
+window.addEventListener("beforeprint",()=>{
+ if(printHints)return;
+ window.__printing=true;
+ printHints=Array.from(document.querySelectorAll("details.hint")).filter(d=>!d.open);
+ for(const d of printHints)d.open=true;
+});
+window.addEventListener("afterprint",()=>{
+ for(const d of printHints||[])d.open=false;
+ printHints=null;
+ window.__printing=false;
+});
 const themeBtn=$("#themeBtn");
 function applyTheme(light){document.body.classList.toggle("light",light);themeBtn.firstChild.textContent=light?"☾":"☀";const sp=themeBtn.querySelector("span");if(sp)sp.textContent=light?"Тёмная":"Светлая";themeBtn.setAttribute("aria-pressed",String(light));}
 let savedTheme=null;try{savedTheme=localStorage.getItem("pc-theme");}catch(e){}

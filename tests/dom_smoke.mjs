@@ -374,10 +374,21 @@ for (const pid of [1, 2, 3, 4]) {
 // print: beforeprint must open all closed answer <details>
 {
   document.querySelectorAll("details.hint").forEach(d => d.open = false);
+  const firstAnswer = document.querySelector("details.hint[data-ctrl-q]");
+  firstAnswer.open = true;
+  await new Promise(r => setTimeout(r, 30));
+  const savedProgress = window.localStorage.getItem("pc-ctrl-v1");
+  window.dispatchEvent(new window.Event("beforeprint"));
   window.dispatchEvent(new window.Event("beforeprint"));
   const all = document.querySelectorAll("details.hint");
   const opened = [...all].filter(d => d.open).length;
   t("beforeprint opens all details", all.length > 0 && opened === all.length, `${opened}/${all.length}`);
+  await new Promise(r => setTimeout(r, 30));
+  t("print preview keeps progress", window.localStorage.getItem("pc-ctrl-v1") === savedProgress);
+  window.dispatchEvent(new window.Event("afterprint"));
+  await new Promise(r => setTimeout(r, 30));
+  t("afterprint restores only the originally open answer", [...all].every(d => d.open === (d === firstAnswer)));
+  t("printing does not mark answers as read", window.localStorage.getItem("pc-ctrl-v1") === savedProgress);
 }
 
 console.log("jsdom errors:", errors.slice(0, 5));
