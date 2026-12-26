@@ -426,6 +426,52 @@ for (const pid of [1, 2, 3, 4]) {
   }
 }
 
+{
+// ILL-07. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [3], "2": [6, 8, 10]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iGraph[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-07 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-07 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-07 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iGraph[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-07 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
+
+document.querySelector('[data-part-btn="2"]').click();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const graph8=document.querySelector('[data-ill="PC08"]');
+  const ty8=document.getElementById('rcType');
+  for(const ty of ['dry','std']){
+    ty8.value=ty;
+    ty8.dispatchEvent(new window.Event('input',{bubbles:true}));
+    const m=graph8.cutModel;
+    t('PC08 · схема связана с M9 · '+ty,!!m && Math.abs(m.back-m.Q*(ty==='dry'?0:Math.min(.45,(1-Number(document.getElementById('rcTE').value)/100)*Number(document.getElementById('rcR').value)/100)))<1e-8);
+  }
+
 console.log("jsdom errors:", errors.slice(0, 5));
 t("no jsdom errors", errors.length === 0, errors[0] || "");
 console.log(`\n${pass} passed, ${fail} failed`);
