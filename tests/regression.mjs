@@ -307,6 +307,24 @@ t("plan no stale catalog/glossary counts", !/16 дефект|16\/16|из 48|Ка
     });
   }
 
+// ILL-07. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[3, ["D10", "D50", "D90"]], [6, ["У иглы", "К изделию"]], [8, ["Изделие", "Возврат", "Отход"]], [10, ["Плавление", "Минимум η", "Гелеобразование"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-07 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-07 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-07 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-07 · ${n} · геометрия и пояснения`);
+    });
+  }
+for(const [kind,expected] of [['std',8.1],['bonded',5],['dry',0]]){
+   const b=ill.reclaimG(20,55,90,kind);
+   check(Math.abs(b.back-expected)<1e-8 && Math.abs(b.fresh-b.discard-b.use-b.loss)<1e-8 && Math.abs(b.Q-b.fresh-b.back)<1e-8,'PC08 · баланс '+kind);
+  }
+  check(!ill.reclaimG(0,55,90) && !ill.reclaimG(20,55,101),'PC08 · неверные данные');
+  check([10,50,90].map(ill.quantileG).join(',')==='17,40,72','PC03 · квантили из накопленной доли');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
