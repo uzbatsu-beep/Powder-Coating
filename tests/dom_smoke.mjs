@@ -1,3 +1,4 @@
+import verifyIllustrations from "./illustrations.mjs";
 // DOM smoke test (dev-only, requires jsdom: npm install). Run: node tests/dom_smoke.mjs
 // Not part of the runtime; the single-file app itself has no dependencies beyond Google Fonts.
 import { JSDOM, VirtualConsole } from "jsdom";
@@ -507,6 +508,7 @@ document.querySelector('[data-part-btn="2"]').click();
   }
 }
 
+t("ILL-09 · modules, links, widgets and print", await verifyIllustrations(document) === 17);
 console.log("jsdom errors:", errors.slice(0, 5));
 t("no jsdom errors", errors.length === 0, errors[0] || "");
 console.log(`\n${pass} passed, ${fail} failed`);
