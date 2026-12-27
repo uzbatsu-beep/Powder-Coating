@@ -382,10 +382,10 @@ body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iView{max-width:100%;overflow:auto;overscroll-behavior-x:contain;outline-offset:-3px;background:var(--s1);border-radius:6px}
 .iFrame .iArt{margin:auto;min-width:0}
 .iFrame .figcap{margin:0;padding:12px 16px;font:400 .94rem/1.52 var(--txt);text-align:left;color:var(--body);border-top:1px solid var(--line)}
-.iFrame .figcap b{color:var(--ink)}
+.iFrame .figcap b{color:var(--ink);font-size:inherit}
 .figwrap.iNew{--page:#0a0d12;--s1:#10151d;--s2:#161d28;--s3:#1f2936;--ink:#ece7dd;--body:#c7ccd6;--dim:#a1aec2;--line:#354153;--grid:#212b39;--edge:#97a9c1;--accent:#65dec7;--wash:#183831;--info:#4fb3ff;--cyan:#38c8ff;--warn:#ffb02e;--bad:#ff6677;--ok:#41d98d;--violet:#c07bff;--al:#334859;--backMetal:#1d3448;--highMetal:#46627a;--lowMetal:#233445;--hole:#0a0d12;--liquid:#532f14;--glow:#764119;--air:#152a38;--accentFG:#102322;--guide:#7589a4;--shadow:none;color-scheme:dark}
 body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
-.iFrame.iNew .iArt{min-width:min(100%,620px)}
+.iFrame.iNew[data-ill="PC15"] .iArt{min-width:0}
 .iFrame.iNew:not([data-ill="PC15"]) .iArt{min-width:calc(41rem * var(--iScale,1))}
 .iNew svg.ill{width:100%;height:auto;display:block;font:400 16px var(--txt);color:var(--ink)}
 .iNew .ill text{font-family:var(--txt);letter-spacing:0}
@@ -554,6 +554,9 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
 }
 @media print{
  .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iCut.has-print>.iBar,.iCut.has-print>.figcap{display:none!important}
+ .iCut .iPrintTitle{display:block;font:bold 11pt/1.35 var(--txt);margin:0 0 5pt}
+ .iCut .iPrintCaption{margin-top:6pt;border-top:1px solid #bbb;padding-top:5pt}
  .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
  .iCut .iPrint .iSection svg.ill{max-height:47mm}
  .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
@@ -701,7 +704,7 @@ function pcDraw(s,compact=false){
  f+=lead(170,76,210,61,350)+txt(349,84,alu?'Щуп N':'Щуп F','ink',17,1,'end');
  f+=txt(182,177,'Покрытие','ink',17,1,'start');
  f+=line(300,153,354,153)+line(300,189,354,189)+arrow(329,171,329,153,'ink',1.6,7,true)+arrow(329,171,329,189,'ink',1.6,7,true)+txt(329,143,'DFT','ink',17,1);
- f+=txt(32,289,'Карта точек','ink',18,1,'start')+txt(32,317,'Вид сверху','dim',16,0,'start')+txt(32,342,'4 у краёв','dim',16,0,'start')+txt(32,365,'1 в центре','dim',16,0,'start');
+ f+=txt(32,289,'Карта точек','ink',18,1,'start')+txt(32,320,'Вид сверху','dim',16,0,'start')+txt(32,351,'4 у краёв','dim',16,0,'start')+txt(32,382,'1 в центре','dim',16,0,'start');
  f+=rect(203,277,146,109,'s2','edge',2,5);
  for(let [i,[dx,dy]] of [[22,21],[124,21],[73,54],[22,88],[124,88]].entries())f+=dot(203+dx,277+dy,15,'s1','info',2)+txt(203+dx,283+dy,i+1,'info',16,1);
  let g=rect(9,8,372,403,'s1','line',1,10)+txt(28,38,'02   Решётчатый надрез','ink',19,1,'start');
@@ -1442,7 +1445,7 @@ function redraw(){
  const fit=Math.min(w,compact?502:w);
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
- const minSize=Math.min(21,Math.ceil(target*width/fit*10)/10);
+ const minSize=Math.ceil(target*width/fit*10)/10;
  for(const t of drawing.querySelectorAll('text'))if(+t.getAttribute('font-size')<minSize)t.style.fontSize=minSize+'px';
  const legend=root.querySelector('.iLegend'),keys=pcLegend();
  if(legend.innerHTML!==keys)legend.innerHTML=keys;
@@ -1496,7 +1499,18 @@ function configure(){
 }
 function preparePrint(){
  for(const frame of document.querySelectorAll('.iCut')){
-   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   // При переносе между видами заголовок и подпись остаются со своей схемой.
+   const paper=frame.querySelector('.iPrint');
+   paper.innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   const pairs=paper.querySelectorAll('.iPair');
+   const title=frame.querySelector('.iBar strong').cloneNode(true);
+   title.className='iPrintTitle';
+   const caption=frame.querySelector('.figcap').cloneNode(true);
+   caption.className='iPrintCaption';
+   const legend=paper.querySelector('.iLegend');
+   if(legend)pairs[0].prepend(legend);
+   pairs[0].prepend(title);
+   pairs[pairs.length-1].append(caption);
    frame.classList.add('has-print');
  }
  for(const frame of document.querySelectorAll('.iCalc')){
