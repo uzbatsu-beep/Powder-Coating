@@ -325,6 +325,21 @@ for(const [kind,expected] of [['std',8.1],['bonded',5],['dry',0]]){
   check(!ill.reclaimG(0,55,90) && !ill.reclaimG(20,55,101),'PC08 · неверные данные');
   check([10,50,90].map(ill.quantileG).join(',')==='17,40,72','PC03 · квантили из накопленной доли');
 
+// ILL-08. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[1, ["Подвеска", "Подготовка", "Нанесение", "Печь"]], [4, ["Травление", "Десматтинг", "Конверсия"]], [5, ["Изделие", "Вода", "Унос раствора"]], [12, ["Одна печь"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-08 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-08 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-08 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-08 · ${n} · геометрия и пояснения`);
+    });
+  }
+  check(ill.cutFrame(12).includes('25,1 мин') && ill.cutFrame(12).includes('15,8 мин'),'PC12 · выдержка на общей шкале');
+  check(ill.cutFrame(5,1).includes('← Вода') && ill.cutFrame(5,2).includes('Капли →'),'PC05 · независимые пути');
+  check(ill.cutFrame(4,2).includes('Слой Zr/Ti') && !ill.cutFrame(4,1).includes('Слой Zr/Ti'),'PC04 · конверсия после очистки');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
