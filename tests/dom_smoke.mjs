@@ -472,6 +472,41 @@ document.querySelector('[data-part-btn="2"]').click();
     t('PC08 · схема связана с M9 · '+ty,!!m && Math.abs(m.back-m.Q*(ty==='dry'?0:Math.min(.45,(1-Number(document.getElementById('rcTE').value)/100)*Number(document.getElementById('rcR').value)/100)))<1e-8);
   }
 
+{
+// ILL-08. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [1, 4, 5], "2": [12]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iGraph[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-08 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-08 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-08 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iGraph[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-08 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
+
 console.log("jsdom errors:", errors.slice(0, 5));
 t("no jsdom errors", errors.length === 0, errors[0] || "");
 console.log(`\n${pass} passed, ${fail} failed`);
