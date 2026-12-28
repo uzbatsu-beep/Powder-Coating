@@ -470,6 +470,8 @@ document.querySelector('[data-part-btn="2"]').click();
     ty8.value=ty;
     ty8.dispatchEvent(new window.Event('input',{bubbles:true}));
     const m=graph8.cutModel;
+    const values=graph8.querySelector('.iData dl').textContent;
+    t('GA-03 · PC08 · возврат '+ty,values.includes('Возврат'+Number(m.back.toFixed(2)).toLocaleString('ru-RU',{useGrouping:false})+' кг/ч'));
     t('PC08 · схема связана с M9 · '+ty,!!m && Math.abs(m.back-m.Q*(ty==='dry'?0:Math.min(.45,(1-Number(document.getElementById('rcTE').value)/100)*Number(document.getElementById('rcR').value)/100)))<1e-8);
   }
 
