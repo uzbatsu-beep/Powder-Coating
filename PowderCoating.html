@@ -48,18 +48,17 @@ body{background:var(--bg);color:var(--body);font:400 15px/1.65 var(--txt);-webki
 .a2{bottom:-26vw;left:-18vw;background:radial-gradient(circle,var(--glow2),transparent 65%);animation:drift 32s ease-in-out -14s infinite alternate-reverse}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(5vw,4vw) scale(1.1)}}
 .grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
-header{position:fixed;top:0;left:0;right:0;height:var(--head);z-index:70;display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(10,13,18,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;height:auto;z-index:70;display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(10,13,18,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex-shrink:0}
 .brand b{font:400 17px var(--disp);letter-spacing:.5px}
 .brand b i{font-style:normal;color:var(--acc);transition:color .5s}
 .brand small{display:block;font:600 9px var(--mono);color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
-.parts{display:flex;gap:6px;margin:0 auto;overflow-x:auto;max-width:100%;padding:4px;scrollbar-width:none}
-.parts::-webkit-scrollbar{display:none}
-.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:.25s}
-.ptab .n{font:700 11px var(--mono);color:var(--acc);transition:.25s}
+.parts{display:flex;gap:6px;margin:0 auto;max-width:100%}
+.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:transform .25s,border-color .25s,box-shadow .25s}
+.ptab .n{font:700 11px var(--mono);color:var(--acc)}
 .ptab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
 .ptab.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#0a0d12;border-color:transparent;box-shadow:0 4px 18px var(--glow)}
-.ptab.on .n{color:#0a0d12}
+.ptab.on .n{color:inherit;transition:none}
 .top-actions{display:flex;gap:8px;flex-shrink:0}
 .hbtn{border:1px solid var(--line);background:var(--s1);color:var(--body);border-radius:9px;padding:8px 13px;font:600 12px var(--txt);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px}
 .hbtn:hover{border-color:var(--acc);color:var(--acc)}
@@ -192,13 +191,25 @@ svg.fig{width:100%;height:auto;display:block}
 .fig .tD{fill:var(--dim)}.fig .tI{fill:var(--ink);font-weight:700}.fig .tA{fill:var(--acc);font-weight:700}
 .fig .tG{fill:var(--ok)}.fig .tW{fill:var(--warn)}.fig .tB{fill:var(--bad)}.fig .tC{fill:var(--cyan)}.fig .tM{fill:var(--magenta)}
 .fig .ts{font-size:9.5px}.fig .tb{font-size:12.5px;font-weight:700}
-.fig .ln{stroke:var(--line2);stroke-width:1.2;fill:none}
-.fig .ac{stroke:var(--acc);stroke-width:2.4;fill:none}.fig .gd{stroke:var(--ok);stroke-width:2.2;fill:none}
-.fig .wn{stroke:var(--warn);stroke-width:2.2;fill:none}.fig .bd{stroke:var(--bad);stroke-width:2.2;fill:none}
-.fig .cy{stroke:var(--cyan);stroke-width:2.4;fill:none}.fig .mg{stroke:var(--magenta);stroke-width:2.4;fill:none}
-.fig .bl{stroke:var(--blue);stroke-width:2.2;fill:none}.fig .vi{stroke:var(--violet);stroke-width:2.2;fill:none}
-.fig .lm{stroke:var(--lime);stroke-width:2.2;fill:none}
-.fig .sL{stroke:var(--line2);stroke-width:1}
+.fig .ln{stroke:var(--line2);fill:none}
+.fig .ac{stroke:var(--acc);fill:none}.fig .gd{stroke:var(--ok);fill:none}
+.fig .wn{stroke:var(--warn);fill:none}.fig .bd{stroke:var(--bad);fill:none}
+.fig .cy{stroke:var(--cyan);fill:none}.fig .mg{stroke:var(--magenta);fill:none}
+.fig .bl{stroke:var(--blue);fill:none}.fig .vi{stroke:var(--violet);fill:none}
+.fig .lm{stroke:var(--lime);fill:none}
+.fig .sL{stroke:var(--dim)}
+/* GA-06. Явная толщина SVG имеет приоритет над толщиной по умолчанию. */
+.fig .ln:not([stroke-width]){stroke-width:1.2}
+.fig .ac:not([stroke-width]),
+.fig .cy:not([stroke-width]),
+.fig .mg:not([stroke-width]){stroke-width:2.4}
+.fig .gd:not([stroke-width]),
+.fig .wn:not([stroke-width]),
+.fig .bd:not([stroke-width]),
+.fig .bl:not([stroke-width]),
+.fig .vi:not([stroke-width]),
+.fig .lm:not([stroke-width]){stroke-width:2.2}
+.fig .sL:not([stroke-width]){stroke-width:1}
 .fig .fS{fill:var(--s3)}.fig .fS2{fill:var(--s2)}.fig .fA{fill:var(--acc)}.fig .fG{fill:var(--ok)}.fig .fW{fill:var(--warn)}
 .fig .fD{fill:var(--bad)}.fig .fI{fill:var(--info)}.fig .fC{fill:var(--cyan)}.fig .fM{fill:var(--magenta)}.fig .fB{fill:var(--blue)}.fig .fV{fill:var(--violet)}
 .fig .fN{fill:none}.fig .fDim{fill:var(--dim)}
@@ -260,7 +271,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .tzone:hover{border-color:var(--acc)}
 .tzone.sel{box-shadow:0 0 0 2px var(--acc)}
 .dsearch{max-width:230px;margin-left:auto}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .dcard{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:13px;padding:15px 16px;transition:.2s;animation:pop .35s ease backwards}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .dcard:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -271,7 +282,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .drow .dl{font:700 9px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
 .drow p{font-size:12px;line-height:1.5;margin-top:2px}
 .empty{padding:26px;text-align:center;color:var(--dim);font-size:13px;border:1px dashed var(--line2);border-radius:12px}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:14px}
 .gterm{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:11px;padding:12px 14px;animation:pop .3s ease backwards}
 .gterm dt{font:700 13px var(--txt);color:var(--acc)}
 .gterm .gen{font:600 11px var(--mono);color:var(--dim);margin-top:2px}
@@ -325,7 +336,6 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .sm-hint{font-size:12px;color:var(--dim);margin-top:10px}
 @media(max-width:1400px){
 .ptab{padding:7px 10px;font-size:11.5px}
-.parts{mask-image:linear-gradient(90deg,#000 93%,transparent)}
 }
 @media(max-width:1100px){
 .shell{grid-template-columns:1fr;padding:calc(var(--head) + 16px) 14px 30px}
@@ -336,16 +346,63 @@ body.toc-open .scrim{opacity:1;pointer-events:auto}
 .w-split{grid-template-columns:1fr}
 }
 @media(max-width:680px){
-.brand small{display:none}
-.ptab{padding:7px 10px;font-size:11.5px}
-.hbtn span{display:none}
 .cover{padding:28px 20px}
 .cover .wm{font-size:130px;top:-20px}
 .stats{grid-template-columns:1fr 1fr}
-.module{padding:22px 16px}
+.module{padding:22px 16px;min-width:0;overflow-wrap:anywhere}
+.dcard .top{flex-wrap:wrap}
+.dcard .gbadge{max-width:100%}
 .pager{grid-template-columns:1fr}
 .pager .next{text-align:left}
 .dsearch{max-width:none;margin-left:0;width:100%}
+}
+/* GA-01/02/08. Высота шапки измеряется независимо от отступа содержимого. */
+@media screen{
+ header{min-height:64px;padding-top:8px;padding-bottom:8px}
+ .top-actions{display:grid;grid-auto-flow:column;grid-auto-columns:max-content}
+ .ptab .n{margin-right:6px;white-space:nowrap;flex:none}
+ .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;overflow:visible;padding:0}
+ .ptab{gap:0;justify-content:center;min-width:0;min-height:44px;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+ .hbtn{min-width:44px;min-height:44px;justify-content:center}
+ header :focus,aside :focus{outline:2px solid var(--acc);outline-offset:2px}
+ header :focus:not(:focus-visible),aside :focus:not(:focus-visible){outline:none}
+ #main,.anchor-target{scroll-margin-top:calc(var(--head) + 20px)}
+}
+@media screen and (max-width:1279px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 14px}
+ .parts{grid-column:1/-1;grid-row:2;width:100%}
+ .brand{width:fit-content}
+ .brand small{display:none}
+ .top-actions{grid-column:2;grid-row:1;gap:5px}
+ .ptab{padding:5px 8px;gap:0;font-size:12px}
+}
+@media screen and (max-width:1100px){
+ aside{visibility:hidden;max-width:calc(100vw - 28px);overscroll-behavior:contain}
+ body.toc-open aside{visibility:visible}
+ .scrim{top:var(--head)}
+ .slink{min-height:44px;transition-property:color,background-color,border-color}
+}
+@media screen and (max-width:860px){
+ header{padding:6px 8px;gap:6px 8px}
+ .top-actions{gap:4px}
+ .hbtn{padding:0;font-size:18px}
+ .hbtn span{display:none}
+ .brand{gap:6px}
+ .brand b{font-size:15px}
+ .ptab{padding:4px 5px;gap:0;font-size:11.5px}
+}
+@media screen and (max-width:559px){
+ .parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+ .ptab{border-radius:12px;font-size:12px}
+}
+@media screen and (max-width:379px){
+ .brand svg{display:none}
+ .brand b{font-size:14px}
+ .top-actions{gap:2px}
+}
+@media screen and (max-width:339px){
+ .brand span{display:none}
+ .brand svg{display:block}
 }
 @media(prefers-reduced-motion:reduce){
 .a1,.a2{animation:none}
@@ -358,16 +415,39 @@ header,aside,.scrim,#searchModal,.bg,.upbtn,.pager,.ctas,.w-actions,.tabs,.dfilt
 body{background:#fff;color:#111}
 .shell{display:block;padding:0;max-width:none}
 .module,.cover,.widget,.figwrap,.tbl-wrap,.formula,.callout,.colcard,.rules,.step,.w-out,.w-panel,.dcard,.gterm{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important;break-inside:avoid}
+/* A multi-page module may split. Keep its heading with the lead and preserve figure groups. */
+.module{break-inside:auto}
+.m-head{break-inside:avoid;break-after:avoid}
 .cover h1,.m-head h2,h3.sub,.w-head h3,.colcard h3,.dcard h4,.gterm dt,.kv .val,td:first-child,.step h3{color:#000!important}
 .blk p,.m-lead,.cover .lead,td,.colcard li,.rules li,.w-txt,.drow p,.gterm dd{color:#222!important}
 .stat b,.w-out .v,.formula .fx,.m-num,.eyebrow,.figcap b{color:#b35400!important}
-.rv{opacity:1;transform:none}
-.fig .tD,.fig .tI{fill:#333}.fig .ln{stroke:#999}.fig .fS,.fig .fS2{fill:#eee}
+.rv{opacity:1;transform:none;transition:none}
+.dcard,.gterm{animation:none;transition:none}
+.curve-anim{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+.fig .tD,.fig .tI{fill:#333}.fig .sL{stroke:#555}.fig .ln{stroke:#999}.fig .fS,.fig .fS2{fill:#eee}
 .fig .tA{fill:#9a5a00}.fig .tG{fill:#0e7c46}.fig .tW{fill:#96600a}.fig .tB{fill:#c22736}.fig .tC{fill:#0075ad}.fig .tM{fill:#c2255c}
 .fig .ac{stroke:#9a5a00}.fig .gd{stroke:#0e7c46}.fig .wn{stroke:#96600a}.fig .bd{stroke:#c22736}.fig .cy{stroke:#0075ad}.fig .mg{stroke:#c2255c}.fig .bl{stroke:#2f5fd0}.fig .vi{stroke:#7c3aed}.fig .lm{stroke:#5c8a00}
 }
 
 /* ILL-04. Прокрутка и масштаб ограничены самим рисунком. */
+/* GA-03. Минимальная ширина зависит от размера текста. Прокрутка остаётся в рисунке. */
+@media screen{
+ .iFrame.iNew.iCut .iView .iArt,
+ .iFrame.iNew.iCalc .iView .iArt{min-width:calc(14.5rem * var(--iScale,1))}
+ .iFrame .iData{margin:8px 12px;border-block:1px solid var(--line2);font-size:1rem}
+ .iData summary{display:list-item;padding:11px 2px;min-height:44px;color:var(--ink);font-weight:700}
+ .iData summary::marker{color:var(--acc)}
+ .iData dl{margin:0 0 8px}
+ .iData dl>div{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;padding:7px 4px;border-top:1px solid var(--line)}
+ .iData dt,.iData dd{min-width:0;margin:0;overflow-wrap:anywhere}
+ .iData dd{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:671px){
+ .iFrame.iNew.iCut .iView .iArt{min-width:calc(29.5rem * var(--iScale,1))}
+}
+@media screen and (min-width:611px){
+ .iFrame.iNew.iCalc .iView .iArt{min-width:calc(29.5rem * var(--iScale,1))}
+}
 .figwrap.iFrame{padding:0;min-width:0;background:var(--s1);font:400 1rem/1.5 var(--txt);color:var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iBar,.iFrame .iTools,.iFrame .playerTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -585,23 +665,23 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
 <div class="bg"><div class="bg-grid"></div><div class="aurora a1"></div><div class="aurora a2"></div><div class="grain"></div></div>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <header>
-  <a class="brand" href="#p1" id="brandLink">
+  <a class="brand" href="#p1" id="brandLink" aria-label="Powder·Coat · К началу пособия">
     <svg width="30" height="30" viewBox="0 0 30 30"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff5c38"/></linearGradient></defs><rect x="1.5" y="1.5" width="27" height="27" rx="8" fill="none" stroke="url(#bm)" stroke-width="2"/><path d="M8 15h9M17 10v10l7-5z" fill="url(#bm)"/></svg>
     <span><b>Powder<i>·Coat</i></b><small>единое пособие · ч. 1–4</small></span>
   </a>
   <nav class="parts" id="partTabs" aria-label="Части пособия"></nav>
   <div class="top-actions">
-    <button class="hbtn" id="searchBtn" title="Глобальный поиск (Ctrl+K)">⌕ <span>Поиск</span></button>
-    <button class="hbtn" id="themeBtn" title="Переключить тему" aria-pressed="false">☀<span>Светлая</span></button>
-    <button class="hbtn" id="tocBtn">☰ <span>Оглавление</span></button>
-    <button class="hbtn" id="printBtn">⎙ <span>Печать / PDF</span></button>
+    <button class="hbtn" id="searchBtn" aria-label="Поиск" title="Глобальный поиск (Ctrl+K)">⌕ <span>Поиск</span></button>
+    <button class="hbtn" id="themeBtn" aria-label="Светлая тема" title="Переключить тему" aria-pressed="false">☀<span>Светлая</span></button>
+    <button class="hbtn" id="tocBtn" aria-label="Оглавление" aria-controls="sidebar" aria-expanded="false">☰ <span>Оглавление</span></button>
+    <button class="hbtn" id="printBtn" aria-label="Печать / PDF">⎙ <span>Печать / PDF</span></button>
   </div>
   <div class="read-progress"><i id="readBar"></i></div>
 </header>
 <div class="shell">
-  <aside id="sidebar">
+  <aside id="sidebar" aria-label="Оглавление части">
     <div class="side-head"><div class="k" id="sideKick"></div><div class="t" id="sideTitle"></div><div class="p" id="sideProg">прочитано 0 %</div><div class="side-role"><label for="roleSel">Маршрут по роли</label><select id="roleSel" aria-label="Маршрут обучения по роли"><option value="all">Все модули (полный курс)</option><option value="op">Оператор кабины и подвески</option><option value="prep">Химик / мастер предобработки</option><option value="eng">Технолог линии и печи</option><option value="qc">ОТК и лаборатория</option></select><div class="rhint" id="roleHint"></div></div></div>
-    <nav id="sideNav"></nav>
+    <nav id="sideNav" aria-label="Модули части"></nav>
   </aside>
   <main id="main" tabindex="-1"></main>
 </div>
@@ -1057,6 +1137,7 @@ function drawCut(frame,i){
  for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
  frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
  frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+ updateReading(frame,i);
 }
 function mountCuts(main){
  for(const f of main.querySelectorAll('.iCut')){
@@ -1408,6 +1489,38 @@ cuts[12]={
 };
 
 for(const n of [1, 4, 5, 12])cuts[n].graph=true;
+// GA-03. Текстовые значения сохраняют единицы и выбранный вариант рисунка.
+function readingRows(n,i,model){
+ switch(n){
+ case 3:return [10,50,90].map(level=>['D'+level,asNum(quantileG(level))+' мкм']);
+ case 8:{
+   const m=model===undefined?reclaimG():model;
+   if(!m)return [['Баланс недоступен','Проверьте ввод M9']];
+   return [['Подача Q',m.Q],['Свежий порошок',m.fresh],['На изделии',m.use],['Возврат',m.back],['Потери',m.loss],['Сброс',m.discard]].map(([name,v])=>[name,asNum(v)+' кг/ч']);
+ }
+ case 10:return [['На графике',cuts[n].states[i][0]],['Отметка времени',[5,10,15][i]+' мин'],['Температура детали','Шкала 0–200 °C'],['Вязкость η','Условная шкала']];
+ case 12:return [['Воздух','205 °C'],['Время в печи','30 мин'],...[2.5,7.2].map((tau,j)=>{
+   const {start,duration}=hold8(tau);
+   return [j?'Деталь 6 мм':'Лист 1,5 мм','До 180 °C — '+asNum(start,1)+' мин, выдержка — '+asNum(duration,1)+' мин'];
+ })];
+ case 13:return [['ИК-бустер','1–3 мин'],['Конвекция','3–6 мин'],['Без перекрытия',cycleMinutes(1,3,0)+'–'+cycleMinutes(3,6,0)+' мин']];
+ default:return [];
+ }
+}
+function updateReading(frame,i){
+ const n=Number(frame.dataset.fig),rows=readingRows(n,i,frame.cutModel);
+ if(!rows.length)return;
+ let panel=frame.querySelector('.iData');
+ if(!panel){
+   panel=document.createElement('details');
+   panel.className='iData';
+   panel.innerHTML='<summary>Данные рисунка '+n+'</summary><dl></dl>';
+   frame.querySelector('.iView').after(panel);
+ }
+ // Обновляем только значения, чтобы сохранить раскрытие и фокус на заголовке.
+ panel.querySelector('dl').innerHTML=rows.map(([key,value])=>
+   '<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
+}
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const name=captions[n],cap=esc(b.cap);
@@ -1442,7 +1555,7 @@ function redraw(){
  drawing.setAttribute('aria-describedby',desc.id);
  const width=+drawing.getAttribute('width');
  const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
- const fit=Math.min(w,compact?502:w);
+ const fit=Math.max(Math.min(w,compact?502:w),Math.ceil(17*target));
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
  const minSize=Math.ceil(target*width/fit*10)/10;
@@ -1529,6 +1642,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ for(const f of main.querySelectorAll('.iFrame'))updateReading(f,0);
  mountCuts(main);
  if(!initialized){
    initialized=true;
@@ -1554,13 +1668,21 @@ function mount(main){
  redraw();
  if(typeof ResizeObserver==='function'){
    const board=root.querySelector('.iBoard');
-   let width=board.clientWidth;
+   // Размер текста может измениться при той же ширине окна.
+   const unit=document.createElement('span');
+   unit.setAttribute('aria-hidden','true');
+   unit.style.cssText='position:absolute;width:1rem;height:0;visibility:hidden;pointer-events:none';
+   board.appendChild(unit);
+   let width=board.clientWidth,rem=unit.getBoundingClientRect().width;
    watch=new ResizeObserver(()=>{
-     if(width===board.clientWidth)return;
+     const next=unit.getBoundingClientRect().width;
+     if(width===board.clientWidth&&rem===next)return;
      width=board.clientWidth;
+     rem=next;
      requestAnimationFrame(()=>{if(board.isConnected)redraw()});
    });
    watch.observe(board);
+   watch.observe(unit);
  }
 }
 return {connectCalc,cavityModel,cavityBase,cavityPair,cavityReference,drawCavity,syncReclaimG,reclaimG,quantileG,cutFrame,printCut,block,mount,stage,ovenChart,sectionDraw,cycleMinutes};
@@ -4667,7 +4789,7 @@ $$("[data-z]",root).forEach(b=>b.addEventListener("click",()=>{sel=+b.dataset.z;
 const range=$("#omRange",root);range.value=temps[sel];
 $("#omLabel",root).innerHTML=`${ZN[sel]} · <span class="unit">${fmt(temps[sel],0)} °C</span>`;
 const pos=[[150,88],[150,150],[370,88],[370,150],[590,88],[590,150]];
-let g=RC(60,44,620,150,"fS2","sL",12)+T(370,36,"печь: длина →","tD","middle");
+let g=RC(60,44,620,150,"fS2 sL","",12)+T(370,36,"печь: длина →","tD","middle");
 g+=T(76,78,"верх","tD ts")+T(76,162,"низ","tD ts");
 ZN.forEach((n,i)=>{const[x,y]=pos[i],t=temps[i],st=zoneStatus(t)[0];
 const fill=st==="ok"?"fG":st==="warn"?"fW":"fD";
@@ -4939,7 +5061,7 @@ const pitch=v*(2*h/s),k=(n*f)/pitch;
 setOut(root,"rpPitch",fmt(pitch,2),"м");setOut(root,"rpPass",fmt(k,2),"×");
 const b=k>=2?["b-good","ровное перекрытие · без «зебры»"]:k>=1.4?["b-warn","погранично · риск полос DFT"]:["b-bad","выраженная «зебра» · ускорить ход или замедлить конвейер"];
 $("#rpB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;
-let g=RC(40,18,640,86,"fS2","sL",6);
+let g=RC(40,18,640,86,"fS2 sL","",6);
 const cycles=Math.max(1,Math.min(12,1.2/pitch)),stepPx=640/cycles;
 let path="";for(let i=0;i<=Math.ceil(cycles);i++){const x0=40+i*stepPx,xm=x0+stepPx/2,x1=x0+stepPx;if(x0>680)break;path+=(i===0?`M${x0.toFixed(1)},96`:``)+` L${Math.min(680,xm).toFixed(1)},26 L${Math.min(680,x1).toFixed(1)},96`;}
 g+=PP(path,k>=2?"gd":k>=1.4?"wn":"bd",2.2);
@@ -5171,11 +5293,110 @@ cov.appendChild(ban);
 }
 }
 let observers=[];
+// GA-01/02/08. Одни и те же кнопки остаются в DOM при смене части.
+const handbookNav=(()=>{
+ const bar=$("header"),parts=$("#partTabs"),toc=$("#tocBtn"),panel=$("#sidebar");
+ const compact=window.matchMedia("(max-width:1100px)");
+ parts.innerHTML=PARTS.map(p=>`<button type="button" class="ptab" data-part-btn="${p.id}"><span class="n">0${p.id}</span><span>${p.tab}</span></button>`).join("");
+ const tabs=$$("button",parts);
+ function select(pid){
+   for(const tab of tabs){
+     const active=Number(tab.dataset.partBtn)===pid;
+     tab.classList.toggle("on",active);
+     if(active)tab.setAttribute("aria-current","page");
+     else tab.removeAttribute("aria-current");
+   }
+ }
+ parts.addEventListener("keydown",e=>{
+   const i=tabs.indexOf(e.target);
+   if(i<0||e.altKey||e.ctrlKey||e.metaKey)return;
+   const rowStep=tabs[0].offsetTop===tabs[2].offsetTop?0:2;
+   const dest={
+     ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,
+     ArrowUp:rowStep?i-rowStep:undefined,ArrowDown:rowStep?i+rowStep:undefined,
+     Home:0,End:tabs.length-1
+   }[e.key];
+   if(Number.isInteger(dest)&&tabs[dest]){e.preventDefault();tabs[dest].focus({preventScroll:true});}
+ });
+
+ function setToc(open,restore=true){
+   const wasOpen=document.body.classList.contains("toc-open");
+   open=compact.matches&&open;
+   document.body.classList.toggle("toc-open",open);
+   toc.setAttribute("aria-expanded",String(open));
+   panel.toggleAttribute("inert",compact.matches&&!open);
+   if(open){
+     const target=$(".slink.on",panel)||$(".slink",panel);
+     target?.focus({preventScroll:true});
+     if(target)panel.scrollTop=Math.max(0,target.offsetTop-panel.clientHeight/2);
+   }else if(wasOpen&&restore&&compact.matches)toc.focus({preventScroll:true});
+ }
+ toc.addEventListener("click",()=>setToc(!document.body.classList.contains("toc-open")));
+ $("#scrim").addEventListener("click",()=>setToc(false));
+ document.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&document.body.classList.contains("toc-open")){
+     e.preventDefault();
+     setToc(false);
+   }
+ });
+ // При смене ширины браузер может снять фокус со скрытой ссылки до события change.
+ let panelFocused=false;
+ document.addEventListener("focusin",e=>{
+   panelFocused=panel.contains(e.target);
+   if(document.body.classList.contains("toc-open")&&e.target!==toc&&!panel.contains(e.target))setToc(false,false);
+ });
+ function syncPanel(){
+   const moveFocus=compact.matches&&panelFocused;
+   setToc(false,false);
+   if(moveFocus)toc.focus({preventScroll:true});
+ }
+ syncPanel();
+ if(compact.addEventListener)compact.addEventListener("change",syncPanel);
+ else compact.addListener(syncPanel);
+
+ // Не привязываем страницу к старой ссылке после начала чтения или ручной прокрутки.
+ let target=null;
+ function measure(){
+   const height=Math.ceil(bar.getBoundingClientRect().height);
+   if(!height||document.documentElement.style.getPropertyValue("--head")===height+"px")return;
+   document.documentElement.style.setProperty("--head",height+"px");
+ }
+ function align(){
+   measure();
+   if(!target?.isConnected)return;
+   const root=document.documentElement,previous=root.style.scrollBehavior;
+   root.style.scrollBehavior="auto";
+   target.scrollIntoView({block:"start"});
+   root.style.scrollBehavior=previous;
+ }
+ function navigate(id){
+   setToc(false);
+   target=id?document.getElementById(id):null;
+   if(target)requestAnimationFrame(align);
+   else window.scrollTo({top:0,behavior:"auto"});
+ }
+ const release=()=>{target=null;};
+ for(const event of ["wheel","touchstart","pointerdown","keydown"])window.addEventListener(event,release,{passive:true,capture:true});
+ // Схемы выше целевого модуля могут изменить высоту уже после события resize.
+ if(typeof ResizeObserver==="function"){
+   const layout=new ResizeObserver(align);
+   layout.observe(bar,{box:"border-box"});
+   layout.observe($("#main"));
+ }
+ // В старых движках изменение одних отступов не меняет наблюдаемый content-box.
+ new MutationObserver(align).observe(bar,{attributes:true,attributeFilter:["class","style"]});
+ window.addEventListener("resize",align,{passive:true});
+ window.addEventListener("load",align);
+ document.fonts?.ready.then(align);
+ measure();
+ return {select,navigate,close:()=>setToc(false)};
+})();
+
 function renderPart(pid){
 observers.forEach(o=>o.disconnect());observers=[];
 const part=PARTS[pid-1];document.body.dataset.part=pid;
 $("#sideKick").textContent=part.kick;$("#sideTitle").textContent=part.title;
-$("#partTabs").innerHTML=PARTS.map(p=>`<button class="ptab ${p.id===pid?"on":""}" data-part-btn="${p.id}"><span class="n">0${p.id}</span>${p.tab}</button>`).join("");
+handbookNav.select(pid);
 $("#sideNav").innerHTML=part.nav.map(([g,items])=>`<div class="sgroup">${g}</div>${items.map(([id,n,t])=>`<a class="slink" data-go="${pid}|${id}" href="#p${pid}-${id}"><span class="n">${n}</span>${t}</a>`).join("")}`).join("")+`<div class="sgroup" style="margin-top:8px">Другие части</div>`+PARTS.filter(p=>p.id!==pid).map(p=>`<button type="button" class="slink" data-go="${p.id}|"><span class="n">0${p.id}</span>${p.tab}</button>`).join("");
 let h=`<section class="cover rv" id="cover" data-spy="cover"><span class="anchor-target" tabindex="-1" id="p${pid}"></span><div class="wm">0${pid}</div><div class="eyebrow">${part.kick}</div><h1>${part.title}</h1><p class="lead">${linkTerms(part.lead)}</p>
 <div class="stats">${part.stats.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
@@ -5206,10 +5427,8 @@ let cur=0;
 function parseHash(){const m=location.hash.match(/^#p([1-4])(?:-([\w-]+))?/);return m?[+m[1],m[2]||null]:[1,null];}
 function go(pid,anchor,push=true){
 if(pid!==cur){cur=pid;renderPart(pid);}
-if(anchor){const el=document.getElementById(anchor);if(el){requestAnimationFrame(()=>requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth",block:"start"})));}}
-else window.scrollTo({top:0,behavior:cur===pid&&push?"smooth":"auto"});
+handbookNav.navigate(anchor);
 if(push)history.pushState(null,"","#p"+pid+(anchor?"-"+anchor:""));
-document.body.classList.remove("toc-open");
 }
 document.addEventListener("click",e=>{
 const rr=e.target.closest("[data-role-reset]");if(rr){curRole="all";try{localStorage.setItem("pc-role","all");}catch(err){}syncRoleUI();return;}
@@ -5220,9 +5439,6 @@ const link=e.target.closest("[data-go]");if(link){e.preventDefault();const[p,a]=
 });
 $("#roleSel").addEventListener("change",e=>{curRole=ROLES[e.target.value]?e.target.value:"all";try{localStorage.setItem("pc-role",curRole);}catch(err){}syncRoleUI();});
 $("#brandLink").addEventListener("click",e=>{e.preventDefault();go(1,null);});
-$("#tocBtn").addEventListener("click",()=>document.body.classList.toggle("toc-open"));
-$("#scrim").addEventListener("click",()=>document.body.classList.remove("toc-open"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("toc-open");});
 $("#printBtn").addEventListener("click",()=>window.print());
 // Событие toggle приходит асинхронно. Временное раскрытие для печати не считается ответом.
 let printHints=null;
@@ -5263,7 +5479,7 @@ function smOpenHit(i){const e=smHits[i];if(!e)return;smClose();
 if(e.glq){WS.glq=e.glq;saveWS();go(4,"ref-glossary");return;}
 if(e.kind==="Дефект"){go(3,"m14");const inp=document.querySelector('[data-widget="defects"] .dsearch');if(inp){WS.dg="all";WS.dq=e.title;inp.value=e.title;inp.dispatchEvent(new Event("input",{bubbles:true}));}return;}
 go(e.part,e.anchor);}
-function smOpen(){smReturnFocus=document.activeElement;smModal.hidden=false;smInput.value="";smRender("");smInput.focus();}
+function smOpen(){handbookNav.close();smReturnFocus=document.activeElement;smModal.hidden=false;smInput.value="";smRender("");smInput.focus();}
 function smClose(){if(smModal.hidden)return;smModal.hidden=true;smHits=[];smRes.innerHTML="";if(smReturnFocus&&smReturnFocus.focus)smReturnFocus.focus();}
 $("#searchBtn").addEventListener("click",smOpen);
 $("#smCloseBtn").addEventListener("click",smClose);
@@ -5286,7 +5502,7 @@ const max=document.documentElement.scrollHeight-innerHeight;const pr=max>0?Math.
 $("#readBar").style.width=(pr*100)+"%";$("#sideProg").textContent="прочитано "+Math.round(pr*100)+" %";
 $("#upBtn").classList.toggle("show",scrollY>600);ticking=false;});},{passive:true});
 const[p0,a0]=parseHash();cur=p0;renderPart(p0);
-if(a0)setTimeout(()=>{const el=document.getElementById(a0);if(el)el.scrollIntoView({block:"start"});},120);
+if(a0)handbookNav.navigate(a0);
 if(!location.hash)history.replaceState(null,"","#p1");
 </script>
 </body>
